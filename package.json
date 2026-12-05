@@ -1,0 +1,18 @@
+{
+  "name": "ourplace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "db:init": "node scripts/init.mjs",
+    "check": "node --check netlify/functions/api.mjs && node --check public/app.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.0",
+    "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^23.0.0"
+  }
+}

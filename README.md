@@ -1,2 +1,18 @@
-# OurPlace
-OurPlace
+# OurPlace v0.1
+
+Rede social fechada inspirada nas redes clássicas. HTML/CSS/JS, Node.js Netlify Functions, PostgreSQL e SMTP. Branch dev para testes; main para produção.
+
+## Configuração inicial
+
+1. Crie PostgreSQL (Netlify Database ou serviço externo com URL PostgreSQL e TLS). Use bancos distintos para dev e produção.
+2. Copie .env.example para .env local (nunca faça commit). Configure DATABASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD (nova senha forte), APP_URL e SMTP_HOST/PORT/USER/PASS/MAIL_FROM (remetente autorizado).
+3. Node 22: npm install. Inicialize cada banco com `node --env-file=.env scripts/init.mjs`. O administrador Tiago Custódio é criado uma vez; repetir não altera senha. Remova ADMIN_PASSWORD do ambiente após inicializar.
+4. Teste com `npm run dev`. Configure CONTEXT=dev local se necessário para cookies HTTP; em hospedagem use HTTPS.
+5. Importe o repositório no Netlify, branch de produção main, publish public e functions netlify/functions (netlify.toml). Ative branch deploy dev. Configure as variáveis no painel, separadas por contexto; APP_URL deve apontar para o domínio correspondente. ADMIN_PASSWORD não é necessário no runtime. Não use dados reais no preview.
+6. Valide antes de merge para main. Login do administrador sempre exige código por e-mail; membros podem solicitar código no login. Sem SMTP funcional, convites, recuperação e login admin não funcionam.
+
+## Decisões
+Rede privada: perfis e conteúdo visíveis apenas para membros autenticados; e-mail nunca público. Cadastro somente por convite, validade de 7 dias, 3 convites iniciais por membro, 7 comunidades; administrador ilimitado e pode ampliar cotas. Inicialmente somente maiores de 18 anos devido às avaliações de atratividade; campos pessoais opcionais. Fotos JPEG/PNG/WebP compactadas no cliente e armazenadas no PostgreSQL no MVP; migrar para objeto/Blobs se crescer. Uma nota por pessoa/categoria, editável, sem autoavaliação. Primeiros nove amigos/comunidades pela associação mais recente; fundador não pode abandonar comunidade sem transferência de moderação (a implementar). Datas em horário de Brasília no frontend.
+
+## Validação pendente
+Executar npm run check, instalar dependências, rodar migração e testar com dois usuários e SMTP real: login, convite, reset, troca de e-mail/senha, perfil, recados, amizade, avaliações, depoimentos, comunidades, banimento, fórum e paginação. Revisar segurança e privacidade antes de abrir a terceiros. MVP não possui auditoria, denúncia, exportação/exclusão de conta, recuperação de cotas expiradas ou limpeza automática de tokens/sessões. Não publicar dados sensíveis sem consentimento.
