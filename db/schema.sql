@@ -35,3 +35,16 @@ ALTER TABLE communities ADD COLUMN IF NOT EXISTS approval_required boolean NOT N
 ALTER TABLE communities ADD COLUMN IF NOT EXISTS forum_hidden boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS community_requests(community bigint REFERENCES communities ON DELETE CASCADE,user_id bigint REFERENCES users ON DELETE CASCADE,created_at timestamptz DEFAULT now(),seen_at timestamptz,PRIMARY KEY(community,user_id));
 CREATE INDEX IF NOT EXISTS community_requests_user ON community_requests(user_id);
+
+-- v0.3: privacy, photos, polls and moderation
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_private boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS visitors_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS jailed_until timestamptz;
+CREATE TABLE IF NOT EXISTS profile_visits(owner bigint REFERENCES users ON DELETE CASCADE,visitor bigint REFERENCES users ON DELETE CASCADE,visited_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(owner,visitor));
+CREATE TABLE IF NOT EXISTS album_photos(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,photo text NOT NULL,caption text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS album_owner ON album_photos(owner);
+CREATE TABLE IF NOT EXISTS polls(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,community bigint REFERENCES communities ON DELETE CASCADE,author bigint REFERENCES users ON DELETE CASCADE,question text NOT NULL,options jsonb NOT NULL,closes_at timestamptz NOT NULL,visibility text NOT NULL CHECK(visibility IN ('always','voted','closed')),created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS poll_votes(poll bigint REFERENCES polls ON DELETE CASCADE,voter bigint REFERENCES users ON DELETE CASCADE,choice integer NOT NULL CHECK(choice BETWEEN 0 AND 4),PRIMARY KEY(poll,voter));
+CREATE TABLE IF NOT EXISTS profile_reports(reporter bigint REFERENCES users ON DELETE CASCADE,target bigint REFERENCES users ON DELETE CASCADE,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(reporter,target),CHECK(reporter<>target));
+CREATE TABLE IF NOT EXISTS jail_log(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,target bigint REFERENCES users ON DELETE CASCADE,actor bigint REFERENCES users ON DELETE SET NULL,action text NOT NULL,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS polls_community ON polls(community);
