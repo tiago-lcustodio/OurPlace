@@ -30,3 +30,8 @@ ALTER TABLE scraps ADD COLUMN IF NOT EXISTS seen_at timestamptz;
 CREATE INDEX IF NOT EXISTS unread_friendships ON friendships(receiver) WHERE NOT accepted AND seen_at IS NULL;
 CREATE INDEX IF NOT EXISTS unread_testimonials ON testimonials(recipient) WHERE NOT accepted AND seen_at IS NULL;
 CREATE INDEX IF NOT EXISTS unread_scraps ON scraps(recipient) WHERE seen_at IS NULL;
+
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS approval_required boolean NOT NULL DEFAULT false;
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS forum_hidden boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS community_requests(community bigint REFERENCES communities ON DELETE CASCADE,user_id bigint REFERENCES users ON DELETE CASCADE,created_at timestamptz DEFAULT now(),seen_at timestamptz,PRIMARY KEY(community,user_id));
+CREATE INDEX IF NOT EXISTS community_requests_user ON community_requests(user_id);
