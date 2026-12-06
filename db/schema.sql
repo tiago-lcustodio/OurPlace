@@ -70,3 +70,45 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_unsubscribe_key ON users(unsubscribe_key
 CREATE TABLE IF NOT EXISTS invite_history(token_hash text PRIMARY KEY,inviter bigint REFERENCES users ON DELETE CASCADE,kind text NOT NULL CHECK(kind IN ('email','link')),email text,created_at timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','used','cancelled')),redeemed_at timestamptz);
 INSERT INTO invite_history(token_hash,inviter,kind,email,expires_at) SELECT token,user_id,'email',email,expires FROM tokens WHERE kind='invite' AND user_id IS NOT NULL ON CONFLICT DO NOTHING;
 CREATE INDEX IF NOT EXISTS invite_history_owner ON invite_history(inviter,created_at DESC);
+
+-- v0.5: historical recognition and social memory (no points or rankings)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS member_number bigint;
+CREATE SEQUENCE IF NOT EXISTS member_number_seq;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM users WHERE member_number IS NULL) THEN
+  PERFORM setval('member_number_seq',greatest(coalesce((SELECT max(member_number) FROM users),0),(SELECT last_value FROM member_number_seq)),true);
+  WITH numbered AS (SELECT id,row_number() OVER(ORDER BY created_at,id) AS n FROM users WHERE member_number IS NULL), baseline AS (SELECT coalesce(max(member_number),0) AS n FROM users)
+  UPDATE users u SET member_number=b.n+x.n FROM numbered x CROSS JOIN baseline b WHERE u.id=x.id;
+ END IF;
+ PERFORM setval('member_number_seq',greatest(coalesce((SELECT max(member_number) FROM users),0),(SELECT last_value FROM member_number_seq)),true);
+END $$;
+ALTER TABLE users ALTER COLUMN member_number SET DEFAULT nextval('member_number_seq');
+ALTER TABLE users ALTER COLUMN member_number SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS users_member_number ON users(member_number);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_theme text NOT NULL DEFAULT 'classic';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS featured_badges jsonb;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS guestbook_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE friendships ADD COLUMN IF NOT EXISTS accepted_at timestamptz;
+CREATE TABLE IF NOT EXISTS honorary_badges(owner bigint REFERENCES users ON DELETE CASCADE,kind text CHECK(kind IN ('colaborador','embaixador')),PRIMARY KEY(owner,kind));
+CREATE TABLE IF NOT EXISTS heritage_config(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),first_generation_open boolean NOT NULL DEFAULT true);
+INSERT INTO heritage_config(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS first_generation boolean;
+UPDATE users SET first_generation=(SELECT first_generation_open FROM heritage_config WHERE singleton) WHERE first_generation IS NULL;
+CREATE OR REPLACE FUNCTION heritage_new_member() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.first_generation=coalesce(NEW.first_generation,(SELECT first_generation_open FROM heritage_config WHERE singleton)); RETURN NEW; END $$;
+DROP TRIGGER IF EXISTS heritage_new_member_trigger ON users;
+CREATE TRIGGER heritage_new_member_trigger BEFORE INSERT ON users FOR EACH ROW EXECUTE FUNCTION heritage_new_member();
+CREATE TABLE IF NOT EXISTS community_sisters(community bigint REFERENCES communities ON DELETE CASCADE,sister bigint REFERENCES communities ON DELETE CASCADE,PRIMARY KEY(community,sister),CHECK(community<>sister));
+CREATE TABLE IF NOT EXISTS guestbook(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,author bigint REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS time_capsules(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,body text NOT NULL,opens_at timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS social_events(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,community bigint REFERENCES communities ON DELETE CASCADE,title text NOT NULL,description text NOT NULL,location text NOT NULL DEFAULT '',starts_at timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS event_guests(event bigint REFERENCES social_events ON DELETE CASCADE,user_id bigint REFERENCES users ON DELETE CASCADE,PRIMARY KEY(event,user_id));
+CREATE TABLE IF NOT EXISTS social_cards(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,sender bigint REFERENCES users ON DELETE CASCADE,recipient bigint REFERENCES users ON DELETE CASCADE,kind text NOT NULL CHECK(kind IN ('birthday','thanks','friendship')),body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS weekly_questions(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,question text NOT NULL,starts_on date NOT NULL UNIQUE,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS weekly_answers(question bigint REFERENCES weekly_questions ON DELETE CASCADE,author bigint REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(question,author));
+CREATE TABLE IF NOT EXISTS heritage_history(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,day date NOT NULL,title text NOT NULL,body text NOT NULL,UNIQUE(day,title));
+INSERT INTO heritage_history(day,title,body) VALUES('2026-12-06','O nascimento do OurPlace','Primeiro lançamento privado da rede, inspirada nas comunidades da internet clássica.') ON CONFLICT DO NOTHING;
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS commemorative boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS guestbook_owner ON guestbook(owner,created_at DESC);
+CREATE INDEX IF NOT EXISTS capsules_owner ON time_capsules(owner);
+CREATE INDEX IF NOT EXISTS events_owner ON social_events(owner,starts_at);
+CREATE INDEX IF NOT EXISTS cards_recipient ON social_cards(recipient,created_at DESC);
