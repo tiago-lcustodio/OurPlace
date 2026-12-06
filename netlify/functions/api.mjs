@@ -10,9 +10,16 @@ const email=v=>{v=str(v,254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test
 const id=v=>{if(!/^\d{1,18}$/.test(String(v)))fail('Identificador inválido');return String(v)};
 const photo=v=>{if(!v)return null;if(typeof v!=='string'||v.length>180000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))fail('Imagem inválida ou muito grande');return v};
 const publicFields='id,first_name,last_name,photo,age,profile,role';
-const secure=process.env.CONTEXT!=='dev'&&process.env.NODE_ENV!=='development';
+const secure=process.env.NETLIFY_DEV!=='true'&&process.env.CONTEXT!=='dev'&&process.env.NODE_ENV!=='development';
 const cookie=(v,age)=>'op_session='+v+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'');
-const send=async(to,subject,body)=>{if(!process.env.SMTP_HOST||!process.env.MAIL_FROM)fail('Envio de e-mail ainda não configurado',503);const t=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:Number(process.env.SMTP_PORT)===465,requireTLS:Number(process.env.SMTP_PORT||587)!==465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});await t.sendMail({from:process.env.MAIL_FROM,to,subject,text:body})};
+const send=async(to,subject,body)=>{
+ const host=process.env.SMTP_HOST,port=Number(process.env.SMTP_PORT||587);
+ if(!host||!process.env.MAIL_FROM)fail('Envio de e-mail ainda não configurado',503);
+ const local=(process.env.NETLIFY_DEV==='true'||process.env.CONTEXT==='dev'||process.env.NODE_ENV==='development')&&['127.0.0.1','localhost','::1'].includes(host)&&port===1025;
+ if(!local&&(!process.env.SMTP_USER||!process.env.SMTP_PASS))fail('Credenciais SMTP não configuradas',503);
+ const t=nodemailer.createTransport({host,port,secure:!local&&port===465,requireTLS:!local&&port!==465,...(local?{ignoreTLS:true}:{auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}}),connectionTimeout:5000,greetingTimeout:5000,socketTimeout:10000});
+ try{await t.sendMail({from:process.env.MAIL_FROM,to,subject,text:body})}catch(e){console.error('SMTP error',e.code||e.name);fail(local?'Mailpit indisponível: confirme se está rodando na porta 1025.':'Não foi possível enviar o e-mail de segurança.',503)}
+};
 const link=(page,t)=>{if(!process.env.APP_URL)fail('APP_URL não configurada',503);return new URL('/#'+page+'/'+t,process.env.APP_URL).href};
 async function issue(kind,e,u,minutes,payload={}){const t=token();await q('INSERT INTO tokens(token,kind,email,user_id,expires,payload) VALUES($1,$2,$3,$4,now()+$5*interval \'1 minute\',$6)',[digest(t),kind,e,u,minutes,payload]);return t}
 async function session(u){const t=token();await q("INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')",[digest(t),u]);return cookie(t,604800)}
