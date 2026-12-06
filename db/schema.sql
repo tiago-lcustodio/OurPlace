@@ -60,3 +60,13 @@ INSERT INTO moderation_config(singleton) VALUES(true) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS report_archive(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,reporter bigint REFERENCES users ON DELETE SET NULL,target bigint REFERENCES users ON DELETE CASCADE,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS appeals(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),resolved boolean NOT NULL DEFAULT false);
 CREATE INDEX IF NOT EXISTS report_archive_target ON report_archive(target,created_at DESC);
+
+-- v0.4.1 invitations and optional notifications
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_friend boolean NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_scrap boolean NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_testimonial boolean NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS unsubscribe_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS users_unsubscribe_key ON users(unsubscribe_key);
+CREATE TABLE IF NOT EXISTS invite_history(token_hash text PRIMARY KEY,inviter bigint REFERENCES users ON DELETE CASCADE,kind text NOT NULL CHECK(kind IN ('email','link')),email text,created_at timestamptz NOT NULL DEFAULT now(),expires_at timestamptz NOT NULL,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','used','cancelled')),redeemed_at timestamptz);
+INSERT INTO invite_history(token_hash,inviter,kind,email,expires_at) SELECT token,user_id,'email',email,expires FROM tokens WHERE kind='invite' AND user_id IS NOT NULL ON CONFLICT DO NOTHING;
+CREATE INDEX IF NOT EXISTS invite_history_owner ON invite_history(inviter,created_at DESC);
