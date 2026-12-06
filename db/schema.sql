@@ -48,3 +48,15 @@ CREATE TABLE IF NOT EXISTS poll_votes(poll bigint REFERENCES polls ON DELETE CAS
 CREATE TABLE IF NOT EXISTS profile_reports(reporter bigint REFERENCES users ON DELETE CASCADE,target bigint REFERENCES users ON DELETE CASCADE,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(reporter,target),CHECK(reporter<>target));
 CREATE TABLE IF NOT EXISTS jail_log(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,target bigint REFERENCES users ON DELETE CASCADE,actor bigint REFERENCES users ON DELETE SET NULL,action text NOT NULL,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS polls_community ON polls(community);
+
+-- v0.4 private alpha
+ALTER TABLE users ADD COLUMN IF NOT EXISTS scraps_private boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sensitive_private boolean NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS welcome_seen boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz;
+CREATE TABLE IF NOT EXISTS user_blocks(owner bigint REFERENCES users ON DELETE CASCADE,target bigint REFERENCES users ON DELETE CASCADE,PRIMARY KEY(owner,target),CHECK(owner<>target));
+CREATE TABLE IF NOT EXISTS moderation_config(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),threshold integer NOT NULL DEFAULT 3 CHECK(threshold BETWEEN 2 AND 50));
+INSERT INTO moderation_config(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS report_archive(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,reporter bigint REFERENCES users ON DELETE SET NULL,target bigint REFERENCES users ON DELETE CASCADE,reason text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS appeals(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),resolved boolean NOT NULL DEFAULT false);
+CREATE INDEX IF NOT EXISTS report_archive_target ON report_archive(target,created_at DESC);
