@@ -16,3 +16,6 @@ Rede privada: perfis e conteúdo visíveis apenas para membros autenticados; e-m
 
 ## Validação pendente
 Executar npm run check, instalar dependências, rodar migração e testar com dois usuários e SMTP real: login, convite, reset, troca de e-mail/senha, perfil, recados, amizade, avaliações, depoimentos, comunidades, banimento, fórum e paginação. Revisar segurança e privacidade antes de abrir a terceiros. MVP não possui auditoria, denúncia, exportação/exclusão de conta, recuperação de cotas expiradas ou limpeza automática de tokens/sessões. Não publicar dados sensíveis sem consentimento.
+
+## Atualização v0.2 (notificações e perfil)
+Pare o servidor, faça git pull origin dev e execute `node --env-file=.env scripts/init.mjs` antes de reiniciar. O schema é idempotente: acrescenta seen_at aos recados, amizades e depoimentos sem apagar dados. Registros antigos ainda não marcados podem aparecer como novos na primeira visita. Só amigos aceitos podem avaliar; notas antigas de não amigos são preservadas, mas excluídas da média até existir amizade aceita. Notificações são verificadas na navegação, retorno de foco e a cada minuto enquanto a aba está visível. Abrir solicitações marca os itens exibidos como vistos sem aceitar/rejeitar; abrir os próprios recados marca a página exibida como lida. Não há notificações push.

@@ -22,3 +22,11 @@ CREATE INDEX IF NOT EXISTS scraps_recipient ON scraps(recipient,created_at DESC)
 CREATE INDEX IF NOT EXISTS testimonials_recipient ON testimonials(recipient,created_at DESC);
 CREATE INDEX IF NOT EXISTS posts_topic ON posts(topic,created_at,id);
 CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
+
+-- v0.2: per-item notification read state, safe on existing databases
+ALTER TABLE friendships ADD COLUMN IF NOT EXISTS seen_at timestamptz;
+ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS seen_at timestamptz;
+ALTER TABLE scraps ADD COLUMN IF NOT EXISTS seen_at timestamptz;
+CREATE INDEX IF NOT EXISTS unread_friendships ON friendships(receiver) WHERE NOT accepted AND seen_at IS NULL;
+CREATE INDEX IF NOT EXISTS unread_testimonials ON testimonials(recipient) WHERE NOT accepted AND seen_at IS NULL;
+CREATE INDEX IF NOT EXISTS unread_scraps ON scraps(recipient) WHERE seen_at IS NULL;

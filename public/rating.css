@@ -1,2 +1,4 @@
 .rated{color:#db75a1}.partial{color:#b59cb8}input[type=checkbox]{width:auto;display:inline}button:disabled{opacity:.5;cursor:wait}
 .rating-group{min-width:95px}.rating-label{font-size:12px;font-weight:600;color:#51677e;margin:2px 0}.rating-group .muted{font-size:11px}
+
+.rating-legal{--rating-color:#377fca}.rating-confiavel{--rating-color:#b8890b}.rating-sexy{--rating-color:#d74757}.rating-group .rating{display:flex;align-items:center;gap:2px;letter-spacing:0}.rating-glyph{display:inline-block;width:24px;height:24px;vertical-align:middle}.rating-glyph svg{display:block;width:24px;height:24px;font:22px system-ui,sans-serif;fill:var(--rating-color)}.rating-glyph .rating-empty{fill:#cdd8e6}.rating-group .rating-vote{border:0;background:transparent;padding:0;line-height:0;border-radius:4px}.rating-vote:hover,.rating-vote:focus-visible{background:#eaf1fa;outline:2px solid var(--rating-color);outline-offset:1px}.rating-vote:hover .rating-empty{fill:var(--rating-color)}
