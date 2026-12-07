@@ -116,3 +116,8 @@ CREATE INDEX IF NOT EXISTS cards_recipient ON social_cards(recipient,created_at 
 ALTER TABLE social_events ADD COLUMN IF NOT EXISTS photo text;
 CREATE TABLE IF NOT EXISTS event_posts(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,event bigint NOT NULL REFERENCES social_events ON DELETE CASCADE,author bigint NOT NULL REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS event_posts_order ON event_posts(event,created_at,id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS release_notice boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS lab_opt_in boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS institution_posts(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,space text NOT NULL CHECK(space IN ('council','lab','gazette')),author bigint NOT NULL REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS release_announcements(version text PRIMARY KEY,title text NOT NULL,body text NOT NULL,published_at timestamptz NOT NULL DEFAULT now());
