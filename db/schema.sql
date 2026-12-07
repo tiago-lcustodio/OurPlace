@@ -142,3 +142,8 @@ ALTER TABLE scraps ADD COLUMN IF NOT EXISTS edited_at timestamptz;
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS edited_at timestamptz;
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_by_moderator boolean NOT NULL DEFAULT false;
+
+-- Administrative invitation campaigns, no plaintext invitation secrets stored.
+CREATE TABLE IF NOT EXISTS invite_batches(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint NOT NULL REFERENCES users ON DELETE CASCADE,label text NOT NULL,mode text NOT NULL CHECK(mode IN ('email','link')),subject text NOT NULL,message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS invite_batch_items(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,batch bigint NOT NULL REFERENCES invite_batches ON DELETE CASCADE,name text NOT NULL DEFAULT '',email text NOT NULL DEFAULT '',delivery text NOT NULL DEFAULT 'ready' CHECK(delivery IN ('ready','sending','sent','failed','generated')),token_hash text REFERENCES invite_history(token_hash) ON DELETE SET NULL);
+CREATE INDEX IF NOT EXISTS invite_batch_items_batch ON invite_batch_items(batch,id);
