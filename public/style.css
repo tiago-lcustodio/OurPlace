@@ -29,3 +29,5 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 
 /* Preserve photo proportions in album and upload previews. */
 .album-grid .photo-open img,.upload-preview img{object-fit:contain;height:auto;aspect-ratio:auto;max-width:100%}
+
+.message-photo{width:auto;max-width:100%;margin:8px 0}.message-photo img{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:7px}.message-photo:focus-visible{outline:2px solid #5489be}

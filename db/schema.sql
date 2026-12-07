@@ -132,3 +132,7 @@ CREATE TABLE IF NOT EXISTS operational_counts(day date NOT NULL DEFAULT current_
 CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires);
 CREATE INDEX IF NOT EXISTS tokens_expires ON tokens(expires);
 CREATE INDEX IF NOT EXISTS attempts_expires ON attempts(expires);
+
+-- v0.6.1: optional message attachments (existing rows remain unchanged)
+ALTER TABLE scraps ADD COLUMN IF NOT EXISTS attachment text;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS attachment text;
