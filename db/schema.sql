@@ -121,3 +121,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS release_notice boolean NOT NULL DEFAU
 ALTER TABLE users ADD COLUMN IF NOT EXISTS lab_opt_in boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS institution_posts(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,space text NOT NULL CHECK(space IN ('council','lab','gazette')),author bigint NOT NULL REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS release_announcements(version text PRIMARY KEY,title text NOT NULL,body text NOT NULL,published_at timestamptz NOT NULL DEFAULT now());
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_release boolean NOT NULL DEFAULT true;
+UPDATE users SET mail_release=false WHERE NOT mail_friend AND NOT mail_scrap AND NOT mail_testimonial AND NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='mail_release_migrated');
+ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_release_migrated boolean NOT NULL DEFAULT true;
+CREATE TABLE IF NOT EXISTS release_deliveries(version text NOT NULL,recipient bigint NOT NULL REFERENCES users ON DELETE CASCADE,state text NOT NULL DEFAULT 'claimed',created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(version,recipient));
