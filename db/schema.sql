@@ -112,3 +112,7 @@ CREATE INDEX IF NOT EXISTS guestbook_owner ON guestbook(owner,created_at DESC);
 CREATE INDEX IF NOT EXISTS capsules_owner ON time_capsules(owner);
 CREATE INDEX IF NOT EXISTS events_owner ON social_events(owner,starts_at);
 CREATE INDEX IF NOT EXISTS cards_recipient ON social_cards(recipient,created_at DESC);
+
+ALTER TABLE social_events ADD COLUMN IF NOT EXISTS photo text;
+CREATE TABLE IF NOT EXISTS event_posts(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,event bigint NOT NULL REFERENCES social_events ON DELETE CASCADE,author bigint NOT NULL REFERENCES users ON DELETE CASCADE,body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS event_posts_order ON event_posts(event,created_at,id);
