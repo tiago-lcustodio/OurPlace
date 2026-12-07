@@ -136,3 +136,9 @@ CREATE INDEX IF NOT EXISTS attempts_expires ON attempts(expires);
 -- v0.6.1: optional message attachments (existing rows remain unchanged)
 ALTER TABLE scraps ADD COLUMN IF NOT EXISTS attachment text;
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS attachment text;
+
+-- v0.6.1: message edit metadata and contextual forum deletion
+ALTER TABLE scraps ADD COLUMN IF NOT EXISTS edited_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS edited_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_by_moderator boolean NOT NULL DEFAULT false;

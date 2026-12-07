@@ -1,11 +1,12 @@
 {
   "name": "ourplace",
-  "version": "0.1.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "netlify dev",
     "db:init": "node scripts/init.mjs",
+    "test": "node --test",
     "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs"
   },
   "dependencies": {
