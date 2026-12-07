@@ -126,3 +126,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_release boolean NOT NULL DEFAULT
 UPDATE users SET mail_release=false WHERE NOT mail_friend AND NOT mail_scrap AND NOT mail_testimonial AND NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='mail_release_migrated');
 ALTER TABLE users ADD COLUMN IF NOT EXISTS mail_release_migrated boolean NOT NULL DEFAULT true;
 CREATE TABLE IF NOT EXISTS release_deliveries(version text NOT NULL,recipient bigint NOT NULL REFERENCES users ON DELETE CASCADE,state text NOT NULL DEFAULT 'claimed',created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(version,recipient));
+
+-- v0.6 stabilization: operational counters only, no report contents
+CREATE TABLE IF NOT EXISTS operational_counts(day date NOT NULL DEFAULT current_date,kind text NOT NULL,count bigint NOT NULL DEFAULT 0,PRIMARY KEY(day,kind));
+CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires);
+CREATE INDEX IF NOT EXISTS tokens_expires ON tokens(expires);
+CREATE INDEX IF NOT EXISTS attempts_expires ON attempts(expires);
