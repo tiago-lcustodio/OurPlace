@@ -147,3 +147,14 @@ ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_by_moderator boolean NOT NULL
 CREATE TABLE IF NOT EXISTS invite_batches(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint NOT NULL REFERENCES users ON DELETE CASCADE,label text NOT NULL,mode text NOT NULL CHECK(mode IN ('email','link')),subject text NOT NULL,message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS invite_batch_items(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,batch bigint NOT NULL REFERENCES invite_batches ON DELETE CASCADE,name text NOT NULL DEFAULT '',email text NOT NULL DEFAULT '',delivery text NOT NULL DEFAULT 'ready' CHECK(delivery IN ('ready','sending','sent','failed','generated')),token_hash text REFERENCES invite_history(token_hash) ON DELETE SET NULL);
 CREATE INDEX IF NOT EXISTS invite_batch_items_batch ON invite_batch_items(batch,id);
+
+-- v0.8.0: optional external account identities; no provider passwords or session keys.
+CREATE TABLE IF NOT EXISTS integrations (
+ owner bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+ provider text NOT NULL,
+ external_name text NOT NULL,
+ visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','friends','members')),
+ linked_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(owner,provider)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS integrations_external_identity ON integrations(provider,lower(external_name));
