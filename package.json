@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "netlify dev",
     "db:init": "node scripts/init.mjs",
+    "db:migrate:080": "node scripts/migrate-080.mjs",
     "test": "node --test",
     "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check public/greetings.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs && node --check lib/lastfm.mjs"
   },

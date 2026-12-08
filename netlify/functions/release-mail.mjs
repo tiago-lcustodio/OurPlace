@@ -12,7 +12,7 @@ export default async function releaseMail(){
  const makeSmtp=()=>nodemailer.createTransport({host:process.env.SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS},connectionTimeout:4000,greetingTimeout:4000,socketTimeout:5000});
  try{
  // Backfill editorial aliases without changing the original delivery ledger.
- for(const r of releases.filter(x=>x.historical||x.version===release.version)){
+ for(const r of releases){
   await db.query('INSERT INTO release_announcements(version,title,body,published_at) VALUES($1,$2,$3,coalesce($4::timestamptz,now())) ON CONFLICT DO NOTHING',[r.version,releaseTitle(r),releaseBody(r),r.day||null]);
  }
  if(process.env.RELEASE_EMAILS_ENABLED!=='true'||!process.env.APP_URL)return;

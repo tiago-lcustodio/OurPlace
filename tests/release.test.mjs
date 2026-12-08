@@ -2,17 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {release,releases,releaseTitle,releaseBody,emailBody,editorialAlias,historicalVersion} from '../lib/release.mjs';
 test('manifesto atual e aliases históricos',()=>{
- assert.equal(release.version,'0.7.3');assert.equal(release.kind,'minor');
+ assert.equal(release.version,'0.8.0');assert.equal(release.kind,'major');
  assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
  assert.ok(releases.slice(0,3).every(r=>r.historical));
- assert.equal(releaseTitle(release),'OurPlace v0.7.3 — Novas frases e boas-vindas');
+ assert.equal(releaseTitle(release),'OurPlace v0.8.0 — Integrações culturais — Last.fm');
  assert.match(releaseBody(release),/Administração$/);
 });
 test('email maior inclui todas as menores desde a maior anterior',()=>{
- const next={version:'0.8.0',kind:'major',title:'Reações',changes:['Reações qualitativas']};
- const body=emailBody(next,[...releases,next]);
- assert.match(body,/Reações qualitativas/);assert.match(body,/v0\.7\.1/);assert.match(body,/v0\.7\.2/);assert.match(body,/v0\.7\.3/);assert.doesNotMatch(body,/Primeiro lançamento privado/);
- assert.throws(()=>emailBody(release));
+ const body=emailBody(release);
+ assert.match(body,/Minha Vitrola/);assert.match(body,/v0\.7\.1/);assert.match(body,/v0\.7\.2/);assert.match(body,/v0\.7\.3/);assert.doesNotMatch(body,/Primeiro lançamento privado/);
+ assert.throws(()=>emailBody(releases.find(r=>r.version==='0.7.3')));
 });
 test('aliases preservam texto e não alteram comunicados temáticos',()=>{
  assert.equal(editorialAlias('OurPlace v0.6.1 — Refinamentos institucionais e melhorias de usabilidade\nTexto'),'OurPlace v0.7.1 — Refinamentos institucionais e melhorias de usabilidade\nTexto');
