@@ -1,6 +1,6 @@
 {
   "name": "ourplace",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "db:init": "node scripts/init.mjs",
     "db:migrate:080": "node scripts/migrate-080.mjs",
     "test": "node --test",
-    "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check public/greetings.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs && node --check lib/lastfm.mjs"
+    "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check public/integration-return.js && node --check public/greetings.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs && node --check lib/lastfm.mjs"
   },
   "dependencies": {
     "pg": "^8.13.0",

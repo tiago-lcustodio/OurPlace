@@ -1,4 +1,4 @@
-import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,vitrola as lastfmVitrola,canView as integrationVisible} from '../../lib/lastfm.mjs';
+import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,vitrola as lastfmVitrola,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
@@ -38,7 +38,7 @@ export async function handler(event){
  // Cross-site return does not need the strict session cookie. The authenticated POST consumes state.
  if(route==='integrations'&&a==='lastfm'&&b==='callback'&&event.httpMethod==='GET'){
  const {state,token:lfToken}=event.queryStringParameters||{};
- const valid=/^[a-f0-9]{64}$/.test(state||'')&&/^[a-f0-9]{32}$/i.test(lfToken||'');
+ const valid=validCallback(state,lfToken);
  return {statusCode:303,headers:{Location:valid?'/#integrations/'+state+'/'+lfToken:'/#integrations','Cache-Control':'no-store','Referrer-Policy':'no-referrer'},body:''};
  }
  const method=event.httpMethod;const get=method==='GET';if(!get&&method!=='POST')fail('Método inválido',405);
@@ -81,7 +81,7 @@ export async function handler(event){
  if(d.action==='start'){if(await current())fail('Desvincule a conta atual primeiro');await rate('lastfm-start:'+uid,5);if(d.consent!=='on')fail('Confirme a autorização');const state=await issue('lastfm_link',me.email,uid,15,{session:digest(raw)});return respond(200,{url:lastfmAuthorization(state)})}
  if(d.action==='complete'){
  await rate('lastfm-complete:'+uid,5);
- if(!/^[a-f0-9]{64}$/.test(d.state||'')||!/^[a-f0-9]{32}$/i.test(d.token||''))fail('Autorização inválida');
+ if(!validCallback(d.state,d.token))fail('Autorização inválida');
  const pending=await one("SELECT token FROM tokens WHERE token=$1 AND kind='lastfm_link' AND user_id=$2 AND expires>now() AND payload->>'session'=$3",[digest(d.state),uid,digest(raw)]);
  if(!pending)fail('Autorização expirada ou inválida. Inicie novamente.');
  const externalName=await lastfmIdentify(d.token);

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {signature,normalize,canView,authorization} from '../lib/lastfm.mjs';
+import {signature,normalize,canView,authorization,validCallback} from '../lib/lastfm.mjs';
 test('Last.fm signature',()=>{assert.equal(signature({token:'abc',method:'auth.getSession',api_key:'example',format:'json',callback:'x'},'secret'),createHash('md5').update('api_keyexamplemethodauth.getSessiontokenabcsecret').digest('hex'))});
 test('visibility',()=>{assert.equal(canView('private',true,false),true);assert.equal(canView('private',false,true),false);assert.equal(canView('friends',false,false),false);assert.equal(canView('friends',false,true),true);assert.equal(canView('members',false,false),true)});
 test('limited metadata',()=>{const track={name:'Song',artist:{'#text':'Artist'},album:{'#text':'Album'},image:[{url:'external'}],'@attr':{nowplaying:'true'}};const result=normalize({recenttracks:{track:Array(8).fill(track)}},{topartists:{artist:[{name:'Artist',playcount:'99'}]}});assert.equal(result.recent.length,5);assert.deepEqual(result.recent[0],{name:'Song',artist:'Artist',album:'Album',nowPlaying:true});assert.deepEqual(result.artists,['Artist']);assert.deepEqual(normalize({},{}),{recent:[],artists:[]})});
 test('callback state',()=>{const prev={APP_URL:process.env.APP_URL,LASTFM_API_KEY:process.env.LASTFM_API_KEY};try{process.env.APP_URL='http://localhost:8888';process.env.LASTFM_API_KEY='example';const u=new URL(authorization('abc'));assert.equal(u.origin,'https://www.last.fm');assert.equal(u.searchParams.get('cb'),'http://localhost:8888/api/integrations/lastfm/callback?state=abc')}finally{for(const [k,v] of Object.entries(prev))if(v===undefined)delete process.env[k];else process.env[k]=v}});
+
+test('opaque callback token accepted; malformed state and unsafe characters rejected',()=>{const state='a'.repeat(64);assert.equal(validCallback(state,'ExampleOpaque_TOKEN-123'),true);assert.equal(validCallback(state,'abc/def'),false);assert.equal(validCallback('bad','abc'),false);assert.equal(validCallback(state,['abc']),false);assert.equal(validCallback(state,'a'.repeat(257)),false)});

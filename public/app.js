@@ -1,3 +1,4 @@
+import {readLastfmReturn} from './integration-return.js';
 import {slogans,receptions,pickGreeting,personalize} from './greetings.js';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let me=null,challenge=null,registrationChallenge=null,latestInvite='';
@@ -98,7 +99,8 @@ else if(page==='verify'&&challenge)html=panel('Código de segurança',form('veri
 else if(!me)html=login();
 else if(page==='email')html=panel('Confirmar novo e-mail',btn('Confirmar','email',{token:a}));
 else if(page==='integrations'){
- if(a&&b){history.replaceState(null,'',location.pathname+'#integrations');try{await api('integrations',{action:'complete',state:a,token:b});toast('Last.fm vinculado. Escolha quem pode ver sua Vitrola.')}catch(e){toast(e.message,true)}}
+ const returned=readLastfmReturn(location.search,location.hash);
+ if(returned){history.replaceState(null,'',location.pathname+'#integrations');try{if(returned.invalid)throw Error('Retorno inválido. Inicie a vinculação novamente.');await api('integrations',{action:'complete',state:returned.state,token:returned.token});toast('Last.fm vinculado. Escolha quem pode ver sua Vitrola.')}catch(e){toast(e.message,true)}}
  const r=await api('integrations'),lf=r.lastfm;
  html=panel('Integrações','<p>Conecte serviços culturais ao seu perfil, se quiser. Nenhuma integração é obrigatória.</p><a href="#profile/'+me.id+'">Voltar ao perfil</a>')+panel('Last.fm',lf?'<p>Conta vinculada: <strong>'+esc(lf.external_name)+'</strong></p><p><a href="#vitrola/'+me.id+'">Abrir Minha Vitrola</a></p>'+form('integrations','<label>Quem pode ver minha Vitrola?<select name="visibility">'+[['private','Somente eu'],['friends','Meus amigos'],['members','Todos os membros']].map(([v,l])=>'<option value="'+v+'" '+(lf.visibility===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label>','Salvar privacidade',{action:'privacy'})+btn('Desvincular Last.fm','integrations',{action:'disconnect'})+(!r.enabled?'<p class="muted">Consultas temporariamente desativadas.</p>':'')+'<p class="muted">Para revogar também a autorização externa, acesse <a href="https://www.last.fm/settings/applications" target="_blank" rel="noopener noreferrer">aplicações no Last.fm</a>.</p>':r.enabled?'<p>Mostre suas músicas recentes e artistas favoritos. Inicialmente a Vitrola é visível somente para você.</p>'+form('integrations','<label><input type="checkbox" name="consent" required> Autorizo o OurPlace a consultar minha identidade e meus dados musicais públicos no Last.fm. Não serão feitas alterações em minha conta externa.</label><p><a href="#privacyPolicy">Política de privacidade</a> · <a href="https://www.last.fm/legal/privacy" target="_blank" rel="noopener noreferrer">Privacidade do Last.fm</a></p>','Vincular Last.fm',{action:'start'}):'<p>Integração temporariamente indisponível.</p>');
 }

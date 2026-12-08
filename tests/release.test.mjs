@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {release,releases,releaseTitle,releaseBody,emailBody,editorialAlias,historicalVersion} from '../lib/release.mjs';
 test('manifesto atual e aliases históricos',()=>{
- assert.equal(release.version,'0.8.0');assert.equal(release.kind,'major');
+ assert.equal(release.version,'0.8.1');assert.equal(release.kind,'minor');
  assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
  assert.ok(releases.slice(0,3).every(r=>r.historical));
- assert.equal(releaseTitle(release),'OurPlace v0.8.0 — Integrações culturais — Last.fm');
+ assert.equal(releaseTitle(release),'OurPlace v0.8.1 — Correção da autorização Last.fm');
  assert.match(releaseBody(release),/Administração$/);
 });
 test('email maior inclui todas as menores desde a maior anterior',()=>{
- const body=emailBody(release);
+ const body=emailBody(releases.find(r=>r.version==='0.8.0'));
  assert.match(body,/Minha Vitrola/);assert.match(body,/v0\.7\.1/);assert.match(body,/v0\.7\.2/);assert.match(body,/v0\.7\.3/);assert.doesNotMatch(body,/Primeiro lançamento privado/);
  assert.throws(()=>emailBody(releases.find(r=>r.version==='0.7.3')));
 });
