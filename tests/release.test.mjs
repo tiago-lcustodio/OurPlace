@@ -11,7 +11,7 @@ test('manifesto atual e aliases históricos',()=>{
 test('email maior inclui todas as menores desde a maior anterior',()=>{
  const body=emailBody(releases.find(r=>r.version==='0.8.0'));
  assert.match(body,/Minha Vitrola/);assert.match(body,/v0\.7\.1/);assert.match(body,/v0\.7\.2/);assert.match(body,/v0\.7\.3/);assert.doesNotMatch(body,/Primeiro lançamento privado/);
- assert.throws(()=>emailBody(releases.find(r=>r.version==='0.7.3')));
+ assert.throws(()=>emailBody(releases.find(r=>r.version==='0.7.3')));assert.match(emailBody(release),/v0\.8\.1/);
 });
 test('aliases preservam texto e não alteram comunicados temáticos',()=>{
  assert.equal(editorialAlias('OurPlace v0.6.1 — Refinamentos institucionais e melhorias de usabilidade\nTexto'),'OurPlace v0.7.1 — Refinamentos institucionais e melhorias de usabilidade\nTexto');
