@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decide,failurePolicy,commonArtists} from '../lib/lastfm-guard.mjs';
+const clock='2026-12-09T10:00:15Z',minute='2026-12-09T10:00:00Z';
+const c={enabled:true,suspended:false,clock,utc_day:'2026-12-09',day_bucket:'2026-12-09',day_used:1,daily_limit:2000,utc_minute:minute,minute_bucket:minute,minute_used:1,minute_limit:30};
+test('global limits and rollover',()=>{assert.equal(decide(c),'allow');assert.equal(decide({...c,minute_used:30}),'budget');assert.equal(decide({...c,day_used:2000}),'budget');assert.equal(decide({...c,day_used:2000,day_bucket:'2026-12-08'}),'allow');assert.equal(decide({...c,minute_used:30,minute_bucket:'2026-12-09T09:59:00Z'}),'allow')});
+test('lease and circuit deny calls',()=>{assert.equal(decide({...c,enabled:false}),'disabled');assert.equal(decide({...c,suspended:true}),'disabled');assert.equal(decide({...c,pause_until:'2026-12-09T10:01:00Z'}),'paused');assert.equal(decide({...c,lease_until:'2026-12-09T10:00:30Z'}),'busy');assert.equal(decide({...c,lease_until:'2026-12-09T10:00:01Z'}),'allow')});
+test('provider failures: suspend, rate pause, backoff',()=>{assert.equal(failurePolicy({lastfmCode:26}).suspended,true);assert.equal(failurePolicy({lastfmCode:10}).suspended,true);assert.equal(failurePolicy({lastfmCode:29}).seconds,900);assert.equal(failurePolicy({upstreamStatus:429,retryAfter:1800}).seconds,1800);assert.equal(failurePolicy({},2).seconds,30);assert.equal(failurePolicy({},3).seconds,60);assert.equal(failurePolicy({},99).seconds,900);assert.equal(failurePolicy({status:400},2).failures,2)});
+test('affinity only literal normalized artist overlap',()=>{assert.deepEqual(commonArtists([{name:'Bowie'},{name:' Milton Nascimento '}],[{name:'bowie'},{name:'Elis'}]),['Bowie']);assert.deepEqual(commonArtists([{name:'Milton'}],[{name:'Milton Nascimento'}]),[])});

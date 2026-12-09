@@ -39,3 +39,5 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 
 /* Separate the library heading from the recent tracks list. */
 .music-page #music-recent + h3{margin-top:12px}
+
+#music-home,#music-affinity{overflow-wrap:anywhere}#music-affinity{margin-top:16px}#music-home[hidden]{display:none}
