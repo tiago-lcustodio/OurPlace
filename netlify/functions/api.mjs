@@ -1,4 +1,5 @@
 import {makeGuard,control as musicControl,metric as musicMetric,commonArtists} from '../../lib/lastfm-guard.mjs';
+import {cacheReasons} from '../../lib/lastfm.mjs';
 import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
@@ -7,6 +8,7 @@ import {token,digest,code,hash,verify,password} from '../../lib/security.mjs';
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:2,connectionTimeoutMillis:8000,idleTimeoutMillis:10000});
 const q=(s,p=[])=>pool.query(s,p).then(r=>r.rows);
 const one=async(s,p)=> (await q(s,p))[0];
+const countCacheReason=async (kind,reason)=>{if(!['recent','artists','albums','tracks'].includes(kind)||!cacheReasons.includes(reason))return;try{await q("INSERT INTO operational_counts(day,kind,count) VALUES((now() AT TIME ZONE 'UTC')::date,$1,1) ON CONFLICT(day,kind) DO UPDATE SET count=operational_counts.count+1",['lastfm_cache_'+kind+'_'+reason])}catch(e){console.error('Cache diagnostic counter failed',e.code||e.name)}};
 const countOp=async kind=>{try{await q('INSERT INTO operational_counts(kind,count) VALUES($1,1) ON CONFLICT(day,kind) DO UPDATE SET count=operational_counts.count+1',[kind])}catch(e){console.error('Operational counter failed',e.code||e.name)}};
 const fail=(m,status=400)=>{throw Object.assign(Error(m),{status})};
 const str=(v,max=2000)=>{if(typeof v!=='string'||!v.trim()||v.length>max)fail('Campo inválido');return v.trim()};
@@ -98,7 +100,7 @@ export async function handler(event){
  }
  if(route==='adminMusic'){
  if(!admin)fail('Acesso restrito',403);
- if(get){const c=await musicControl(q);const m=await one("SELECT * FROM lastfm_metrics WHERE day=(now() AT TIME ZONE 'UTC')::date");const cache=await one("SELECT count(*)::int AS entries,coalesce(sum(octet_length(payload::text)),0)::text AS bytes FROM lastfm_cache WHERE expires>now()");return respond(200,{enabled:c.enabled,home_enabled:c.home_enabled,affinity_enabled:c.affinity_enabled,minute_limit:c.minute_limit,daily_limit:c.daily_limit,suspended:c.suspended,pause_until:c.pause_until,last_error:c.last_error,failures:c.failures,busy:!!c.lease_until&&+new Date(c.lease_until)>Date.now(),home_allowed:musicHomeAllowed(),collective_authorized:musicCollectiveAllowed(),configured:lastfmConfigured(),metrics:m||{},cache})}
+ if(get){const c=await musicControl(q);const m=await one("SELECT * FROM lastfm_metrics WHERE day=(now() AT TIME ZONE 'UTC')::date");const cache=await one("SELECT count(*)::int AS entries,coalesce(sum(octet_length(payload::text)),0)::text AS bytes FROM lastfm_cache WHERE expires>now()");const keys=['recent','artists','albums','tracks'].flatMap(k=>cacheReasons.map(r=>'lastfm_cache_'+k+'_'+r));const diagnostics=await q("SELECT kind,count::text AS count FROM operational_counts WHERE day=(now() AT TIME ZONE 'UTC')::date AND kind=ANY($1::text[])",[keys]);return respond(200,{enabled:c.enabled,home_enabled:c.home_enabled,affinity_enabled:c.affinity_enabled,minute_limit:c.minute_limit,daily_limit:c.daily_limit,suspended:c.suspended,pause_until:c.pause_until,last_error:c.last_error,failures:c.failures,busy:!!c.lease_until&&+new Date(c.lease_until)>Date.now(),home_allowed:musicHomeAllowed(),collective_authorized:musicCollectiveAllowed(),configured:lastfmConfigured(),metrics:m||{},cache,diagnostics})}
  if(d.action==='settings'){
  const minute=Number(d.minute_limit),daily=Number(d.daily_limit);
  if(!Number.isInteger(minute)||minute<1||minute>30||!Number.isInteger(daily)||daily<1||daily>2000)fail('Limites inválidos');
@@ -158,7 +160,7 @@ export async function handler(event){
  await run("INSERT INTO lastfm_cache(owner,section,period,payload,fetched_at,expires) VALUES($1,$2,$3,$4,$5,$5::timestamptz+$6*interval '1 second') ON CONFLICT(owner,section,period) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at,expires=excluded.expires WHERE lastfm_cache.fetched_at<=excluded.fetched_at",[u,kind,period,JSON.stringify(fresh.items),fresh.fetchedAt,fresh.ttl]);
  await run('DELETE FROM lastfm_cache WHERE (owner,section,period) IN (SELECT owner,section,period FROM lastfm_cache ORDER BY fetched_at DESC,owner,section,period OFFSET 3000)');
  });
- }else await musicMetric(q,'cache_skipped');
+ }else{await musicMetric(q,'cache_skipped');await countCacheReason(kind,fresh.ttl>0?'payload_too_large':fresh.cacheReason)}
  return {items:fresh.items,fetchedAt:fresh.fetchedAt,cached:false};
  },{recheck:readCache});
  if(result.cached)await musicMetric(q,'cache_hits');

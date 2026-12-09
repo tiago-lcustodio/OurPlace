@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
+import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
 import {musicShell,musicPeriods} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
@@ -28,4 +28,24 @@ test('six matching periods, three chart types and no injected markup',()=>{
  assert.deepEqual(musicPeriods.map(x=>x[0]),periods);assert.equal(chartKinds.length,3);
  const html=musicShell('"><script>alert(1)</script>',true);
  assert.ok(!html.includes('<script>'));assert.ok(html.includes('Gerenciar integrações'));assert.ok(html.includes('Last.fm'));
+});
+
+test('cache diagnostics distinguish rejection reasons without relaxing policy',()=>{
+ const cases=[
+ [{'cache-control':'no-store, max-age=120'},'no_store'],
+ [{'cache-control':'no-cache, max-age=120'},'no_cache'],
+ [{'cache-control':'private, max-age=120'},'private'],
+ [{'pragma':'no-cache','cache-control':'max-age=120'},'pragma_no_cache'],
+ [{'vary':'Accept-Encoding','cache-control':'max-age=120'},'vary_accept_encoding'],
+ [{'vary':'Accept-Encoding, User-Agent','cache-control':'max-age=120'},'vary'],
+ [{'vary':'*','cache-control':'max-age=120'},'vary_star'],
+ [{},'no_freshness'],
+ [{'expires':'invalid'},'no_freshness'],
+ [{'cache-control':'max-age=0'},'expired'],
+ [{'cache-control':'max-age=60','age':'60'},'expired'],
+ [{'expires':'Tue, 08 Dec 2026 19:00:00 GMT'},'expired']
+ ];
+ for(const [headers,reason] of cases){assert.deepEqual(cacheDecision(h(headers),60,now),{ttl:0,reason});assert.equal(cacheSeconds(h(headers),60,now),0)}
+ assert.deepEqual(cacheDecision(h({'cache-control':'public, max-age=120','age':'30'}),60,now),{ttl:60,reason:null});
+ assert.deepEqual(cacheDecision(h({'cache-control':'no-store, no-cache','vary':'*'}),60,now),{ttl:0,reason:'no_store'});
 });

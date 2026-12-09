@@ -94,3 +94,7 @@ Vitrolas no ar e Sintonia desligadas por padrão no banco. Em Netlify DEV local 
 ## v0.10.1 — Home musical privada
 
 A Home experimental possui controle administrativo independente da Sintonia. Não requer LASTFM_COLLECTIVE_AUTHORIZED; pode ser bloqueada pelo servidor com LASTFM_HOME_DISABLED=true. Ative em Administração > Integração musical > Vitrolas no ar. Não altera consentimentos existentes nem os padrões de novos vínculos. Exibe apenas cache válido de reprodução atual de membros que optaram pelo compartilhamento, respeitando perfil, Vitrola, amizade e bloqueios. Atribuição e links Last.fm e horário de consulta. Não realiza chamadas externas. Sintonia continua dependente de LASTFM_COLLECTIVE_AUTHORIZED, que deve permanecer desativada. Não é necessária migração. A política experimental é uma decisão do mantenedor, não uma confirmação de autorização do Last.fm; revisar termos e resposta do fornecedor. Se o cache não puder ser usado, o painel fica vazio.
+
+## v0.10.2 — Diagnóstico do cache Last.fm
+
+Administração > Integração musical > Diagnóstico de cache apresenta contadores UTC por motivo principal, separados entre recentes e estatísticas. Os contadores usam operational_counts e a retenção existente de 90 dias. Nenhum cabeçalho bruto, URL, identidade ou conteúdo musical é registrado no diagnóstico. Motivos antigos não são recuperáveis. Vary: Accept-Encoding é distinguido de Vary: * e outros campos, mas continua impedindo cache, assim como antes. Nenhuma alteração de TTL, permissões, limites ou chamadas externas. Sem migração.
