@@ -78,3 +78,9 @@ Additive migration required. Admin only: prepare a campaign of up to 50 known co
 6. Antes de promover: confirmar termos (https://www.last.fm/api/tos), autorização real, testes com duas contas, backup e migração de produção. Flag LASTFM_ENABLED desativa novas vinculações e consultas. Não habilite em previews com credenciais de produção.
 
 Próximos passos: cache após revisão dos termos, álbuns/faixas, Home, afinidades e memórias. Sem sincronização agendada nesta versão.
+
+## v0.9.0 — Vitrola ampliada
+
+Execute `node --env-file=.env scripts/migrate-090.mjs` após a migração 080, somente no banco local. Depois npm run check, npm test e npm run dev. A migração 090 cria lastfm_cache com exclusão em cascata na desvinculação. A produção exige backup e migração antes do deploy.
+
+Músicas recentes (10), atualização a cada 60 segundos enquanto a página está visível, botão manual. Estatísticas (15 por categoria) consultadas ao abrir ou escolher categoria/período; não há polling de estatísticas. Cache PostgreSQL compartilhado por conta/seção/período: até 60 s / 6 h, limitado pela validade HTTP explícita, sem armazenar respostas no-store/no-cache/private, Vary ou sem validade. Limite de 3000 registros e 16 KB por registro (até 48 MB de payload), limpeza de expirados em escrita e manutenção diária. Cache hit não consulta Last.fm. A consulta manual respeita o cache. Sem capas externas, sem streaming. Nenhum cron novo. A autorização e a visibilidade são verificadas antes e depois de ler/consultar dados; desvincular remove o cache. Dados de gráficos podem não refletir imediatamente mudanças de privacidade feitas no Last.fm, durante a validade do cache. Testar cabeçalhos reais, concorrência, permissões e consumo antes de promover. Revisão jurídica da API segue pendente.
