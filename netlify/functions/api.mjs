@@ -1,4 +1,4 @@
-import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,vitrola as lastfmVitrola,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
+import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
@@ -90,7 +90,34 @@ export async function handler(event){
  }
  fail('Ação inválida');
  }
- if(route==='vitrola'&&get){const u=id(a);await accessible(u,'profile');const row=await one("SELECT external_name,visibility FROM integrations WHERE owner=$1 AND provider='lastfm'",[u]);if(!row||!integrationVisible(row.visibility,self(u),await friendship(u)))fail('Vitrola indisponível',404);await rate('lastfm-read:'+uid,15);const data=await lastfmVitrola(row.external_name);await accessible(u,'profile');const latest=await one("SELECT external_name,visibility FROM integrations WHERE owner=$1 AND provider='lastfm'",[u]);if(!latest||latest.external_name!==row.external_name||!integrationVisible(latest.visibility,self(u),await friendship(u)))fail('Vitrola indisponível',404);return respond(200,{username:row.external_name,...data})}
+ if(route==='vitrola'&&get){
+ const u=id(a);await accessible(u,'profile');if(!lastfmConfigured())fail('Last.fm temporariamente desativado',503);
+ const kind=event.queryStringParameters?.section||'recent',period=kind==='recent'?'recent':event.queryStringParameters?.period||'1month';
+ if(kind!=='recent'&&(!chartKinds.includes(kind)||!periods.includes(period)))fail('Consulta inválida');
+ const lookup=()=>one("SELECT external_name,visibility,linked_at FROM integrations WHERE owner=$1 AND provider='lastfm'",[u]);
+ const row=await lookup();if(!row||!integrationVisible(row.visibility,self(u),await friendship(u)))fail('Vitrola indisponível',404);
+ await rate('lastfm-read:'+uid,60);
+ const cached=await one('SELECT payload,fetched_at,expires FROM lastfm_cache WHERE owner=$1 AND section=$2 AND period=$3 AND expires>now()',[u,kind,period]);
+ let result;
+ if(cached)result={items:cached.payload,fetchedAt:cached.fetched_at,cached:true};
+ else{
+ await rate('lastfm-upstream:'+uid,45);
+ const fresh=await musicSection(row.external_name,kind,period);result={items:fresh.items,fetchedAt:fresh.fetchedAt,cached:false};
+ if(fresh.ttl>0&&Buffer.byteLength(JSON.stringify(fresh.items))<=14000){
+ await tx(async run=>{
+ // Serialize cache writes and cap the total persisted payload well below 100 MB.
+ await run('SELECT pg_advisory_xact_lock(906080)');
+ const [current]=await run("SELECT external_name,linked_at FROM integrations WHERE owner=$1 AND provider='lastfm' FOR UPDATE",[u]);
+ if(!current||current.external_name!==row.external_name||+new Date(current.linked_at)!==+new Date(row.linked_at))return;
+ await run('DELETE FROM lastfm_cache WHERE expires<=now()');
+ await run("INSERT INTO lastfm_cache(owner,section,period,payload,fetched_at,expires) VALUES($1,$2,$3,$4,$5,$5::timestamptz+$6*interval '1 second') ON CONFLICT(owner,section,period) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at,expires=excluded.expires WHERE lastfm_cache.fetched_at<=excluded.fetched_at",[u,kind,period,JSON.stringify(fresh.items),fresh.fetchedAt,fresh.ttl]);
+ await run('DELETE FROM lastfm_cache WHERE (owner,section,period) IN (SELECT owner,section,period FROM lastfm_cache ORDER BY fetched_at DESC,owner,section,period OFFSET 3000)');
+ });
+ }
+ }
+ await accessible(u,'profile');const latest=await lookup();if(!latest||latest.external_name!==row.external_name||+new Date(latest.linked_at)!==+new Date(row.linked_at)||!integrationVisible(latest.visibility,self(u),await friendship(u)))fail('Vitrola indisponível',404);
+ return respond(200,{username:row.external_name,section:kind,period,...result});
+ }
  if(route==='logout'&&!get){await q('DELETE FROM sessions WHERE token=$1',[digest(raw)]);setCookie=cookie('',0);return respond(200,{ok:true})}
  if(route==='me'&&get){const n=await one("SELECT ((SELECT count(*) FROM friendships WHERE receiver=$1 AND NOT accepted AND seen_at IS NULL)+(SELECT count(*) FROM testimonials WHERE recipient=$1 AND NOT accepted AND seen_at IS NULL AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$1 AND ub.target=author) OR (ub.target=$1 AND ub.owner=author)))+(SELECT count(*) FROM community_requests r JOIN communities c ON c.id=r.community WHERE c.owner=$1 AND r.seen_at IS NULL))::int AS unread_requests,(SELECT count(*)::int FROM scraps WHERE recipient=$1 AND author<>$1 AND seen_at IS NULL AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$1 AND ub.target=author) OR (ub.target=$1 AND ub.owner=author))) AS unread_scraps",[uid]);return respond(200,{id:uid,role:me.role,email:me.email,invites:me.invites,community_limit:me.community_limit,jailed_until:jailed?me.jailed_until:null,profile_private:me.profile_private,visitors_enabled:me.visitors_enabled,scraps_private:me.scraps_private,sensitive_private:me.sensitive_private,welcome_seen:me.welcome_seen,mail_friend:me.mail_friend,mail_scrap:me.mail_scrap,mail_testimonial:me.mail_testimonial,mail_release:me.mail_release,lab_opt_in:me.lab_opt_in,release_notice:me.release_notice,...n})}
  if(route==='seen'&&!get){const ids=v=>{if(!Array.isArray(v)||v.length>10000)fail('Lista inválida');return v.map(id)};if(d.kind==='scraps')await q('UPDATE scraps SET seen_at=now() WHERE recipient=$1 AND id=ANY($2::bigint[]) AND seen_at IS NULL',[uid,ids(d.ids)]);else if(d.kind==='allScraps')await q('UPDATE scraps SET seen_at=now() WHERE recipient=$1 AND seen_at IS NULL',[uid]);else if(d.kind==='inbox')await tx(async run=>{await run('UPDATE friendships SET seen_at=now() WHERE receiver=$1 AND sender=ANY($2::bigint[]) AND NOT accepted AND seen_at IS NULL',[uid,ids(d.friends)]);await run('UPDATE testimonials SET seen_at=now() WHERE recipient=$1 AND id=ANY($2::bigint[]) AND NOT accepted AND seen_at IS NULL',[uid,ids(d.testimonials)])});else fail('Tipo inválido');return respond(200,{ok:true})}

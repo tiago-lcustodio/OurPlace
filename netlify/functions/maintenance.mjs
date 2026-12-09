@@ -4,5 +4,5 @@ export default async function maintenance(){
  if(process.env.OURPLACE_ENV!=='production'||process.env.NETLIFY_DEV==='true'||!process.env.DATABASE_URL)return;
  const db=new pg.Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:5000});
  await db.connect();
- try{await db.query('BEGIN');for(const table of ['sessions','tokens','attempts'])await db.query('DELETE FROM '+table+' WHERE expires<=now()');await db.query("DELETE FROM operational_counts WHERE day<current_date-89");await db.query("INSERT INTO operational_counts(kind,count) VALUES('maintenance_success',1) ON CONFLICT(day,kind) DO UPDATE SET count=operational_counts.count+1");await db.query('COMMIT')}catch(e){await db.query('ROLLBACK');throw e}finally{await db.end()}
+ try{await db.query('BEGIN');for(const table of ['sessions','tokens','attempts'])await db.query('DELETE FROM '+table+' WHERE expires<=now()');await db.query('DELETE FROM lastfm_cache WHERE expires<=now()');await db.query("DELETE FROM operational_counts WHERE day<current_date-89");await db.query("INSERT INTO operational_counts(kind,count) VALUES('maintenance_success',1) ON CONFLICT(day,kind) DO UPDATE SET count=operational_counts.count+1");await db.query('COMMIT')}catch(e){await db.query('ROLLBACK');throw e}finally{await db.end()}
 }
