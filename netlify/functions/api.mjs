@@ -32,7 +32,7 @@ async function issue(kind,e,u,minutes,payload={}){const t=token();await q('INSER
 async function session(u){const t=token();await q("INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')",[digest(t),u]);return cookie(t,604800)}
 async function tx(fn){const c=await pool.connect();try{await c.query('BEGIN');const run=async(s,p=[]) => (await c.query(s,p)).rows;const v=await fn(run);await c.query('COMMIT');return v}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}
 const musicGuard=makeGuard({tx});
-const musicEnabled=async()=>lastfmConfigured()&&!!(await musicControl(q))?.enabled;
+const musicEnabled=async()=>{if(!lastfmConfigured())return false;const c=await musicControl(q);return !!c?.enabled&&!c.suspended};
 const musicCollectiveAllowed=()=>process.env.OURPLACE_ENV==='development'&&process.env.NETLIFY_DEV==='true'||process.env.LASTFM_COLLECTIVE_AUTHORIZED==='true';
 const fields={bio:null,birthday:null,relationship:["solteiro(a)","namorando","casado","é complicado","viúvo","noivo(a)","separado(a)","divorciado(a)","relacionamento aberto"],children:['sim','não','não sei'],style:["urbano","casual","rural","gótico","esportivo","alternativo","clássico","elegante","nerd/geek","rockeiro","vintage","minimalista","boêmio","praiano","eclético"],humor:["tímido","extrovertido/extravagante","instável","bem-humorado","sarcástico","irônico","tranquilo","otimista","reflexivo","romântico","brincalhão","reservado","espontâneo","impaciente","melancólico","depende do dia"],orientation:["heterossexual","homossexual","bissexual","panssexual","assexual","outra","prefiro não informar"],smoke:['sim','não','raramente','frequentemente','socialmente'],drink:["sim","não","raramente","socialmente","frequentemente"],pets:['gosto de animais de estimação','não gosto de animais de estimação'],living:["sozinho","com meus pais","com companheiro","com amigos","com familiares","em república"],withChildren:['sim','não'],hometown:null,website:null,passions:null,sports:null,activities:null,music:null,movies:null,books:null,food:null,hobbies:null,profession:null,education:null,languages:null,dreams:null,quote:null,profile_phrase:null,recommend_music:null,recommend_book:null,recommend_film:null,recommend_game:null};
 export async function handler(event){
@@ -115,12 +115,12 @@ export async function handler(event){
  const friends=event.queryStringParameters?.scope==='friends';
  const rows=await q(`SELECT u.id,u.first_name,u.last_name,i.external_name,c.fetched_at,c.expires,track.item
  FROM lastfm_cache c JOIN integrations i ON i.owner=c.owner AND i.provider=c.provider JOIN users u ON u.id=c.owner
- CROSS JOIN LATERAL (SELECT item FROM jsonb_array_elements(c.payload) item WHERE item->>'nowPlaying'='true' LIMIT 1) track
+ CROSS JOIN LATERAL (SELECT item FROM jsonb_array_elements(c.payload) AS t(item) WHERE item->>'nowPlaying'='true' LIMIT 1) track
  WHERE c.section='recent' AND c.period='recent' AND c.expires>now() AND i.home_consent_at IS NOT NULL
  AND (u.jailed_until IS NULL OR u.jailed_until<=now())
  AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))
- AND (u.id=$1 OR (i.visibility='members' AND NOT u.profile_private AND NOT $2) OR (i.visibility IN ('friends','members') AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id)))))
- AND (NOT $2 OR u.id<>$1)
+ AND (u.id=$1 OR (i.visibility='members' AND NOT u.profile_private AND NOT $2::boolean) OR (i.visibility IN ('friends','members') AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id)))))
+ AND (NOT $2::boolean OR u.id<>$1)
  ORDER BY c.fetched_at DESC,u.id LIMIT 5`,[uid,friends]);
  return respond(200,{enabled:true,items:rows.map(r=>({id:r.id,name:r.first_name+' '+r.last_name,track:r.item.name,artist:r.item.artist,fetchedAt:r.fetched_at,expires:r.expires}))});
  }
@@ -128,11 +128,11 @@ export async function handler(event){
  const c=await musicControl(q);if(!lastfmConfigured()||!c?.enabled||c.suspended||!c.affinity_enabled||!musicCollectiveAllowed())return respond(200,{enabled:false});
  const u=id(a);if(self(u))return respond(200,{enabled:false});await accessible(u,'profile');await rate('music-affinity:'+uid,30);
  // Cache-only comparison. Never query the external API for affinity.
- const rows=await q(`SELECT c.owner,c.payload FROM lastfm_cache c JOIN integrations i ON i.owner=c.owner AND i.provider=c.provider JOIN users u ON u.id=c.owner
+ const rows=await q(`SELECT c.owner,c.payload,c.expires FROM lastfm_cache c JOIN integrations i ON i.owner=c.owner AND i.provider=c.provider JOIN users u ON u.id=c.owner
  WHERE c.owner IN ($1,$2) AND c.section='artists' AND c.period='12month' AND c.expires>now()
  AND (u.jailed_until IS NULL OR u.jailed_until<=now())
  AND (u.id=$1 OR (NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id)) AND ((i.visibility='members' AND NOT u.profile_private) OR (i.visibility IN ('friends','members') AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id)))))))`,[uid,u]);
- const own=rows.find(r=>self(r.owner)),other=rows.find(r=>!self(r.owner));return respond(200,{enabled:true,available:!!own&&!!other,artists:own&&other?commonArtists(own.payload,other.payload):[]});
+ const own=rows.find(r=>self(r.owner)),other=rows.find(r=>!self(r.owner));return respond(200,{enabled:true,available:!!own&&!!other,artists:own&&other?commonArtists(own.payload,other.payload):[],expires:own&&other?new Date(Math.min(+new Date(own.expires),+new Date(other.expires))).toISOString():null});
  }
  if(route==='vitrola'&&get){
  const u=id(a);await accessible(u,'profile');if(!await musicEnabled())fail('Last.fm temporariamente desativado',503);
