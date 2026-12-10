@@ -139,9 +139,10 @@ export async function handler(event){
  AND (NOT $2::boolean OR u.id<>$1)
  ORDER BY lower(u.first_name),lower(u.last_name),u.id`,[uid,friends]);
  const name=r=>r.first_name+' '+r.last_name;
- if(get){await rate('music-home:'+uid,60);const rows=await eligible();return respond(200,{enabled:true,items:[],vitrolas:rows.map(r=>({id:r.id,name:name(r)})),revealCount:Math.min(3,rows.filter(r=>r.weekly_detail_consent_at).length)})}
+ const cooldownSeconds=async()=>Number((await one("SELECT greatest(0,ceil(extract(epoch FROM (expires-now()))))::int AS seconds FROM attempts WHERE key=$1",[digest('music-weekly:'+uid)]))?.seconds||0);
+ if(get){await rate('music-home:'+uid,60);const rows=await eligible();return respond(200,{enabled:true,items:[],vitrolas:rows.map(r=>({id:r.id,name:name(r)})),revealCount:Math.min(3,rows.filter(r=>r.weekly_detail_consent_at).length),cooldownSeconds:await cooldownSeconds()})}
  const reserved=await one("INSERT INTO attempts(key,hits,expires) VALUES($1,1,now()+interval '60 seconds') ON CONFLICT(key) DO UPDATE SET hits=1,expires=excluded.expires WHERE attempts.expires<=now() RETURNING hits",[digest('music-weekly:'+uid)]);
- if(!reserved){await countOp('lastfm_weekly_cooldown');fail('Aguarde 60 segundos entre revelações.',429)}
+ if(!reserved){await countOp('lastfm_weekly_cooldown');return respond(429,{error:'Aguarde o intervalo entre revelações.',cooldownSeconds:await cooldownSeconds()})}
  await countOp('lastfm_weekly_reveals');
  const rows=(await eligible()).filter(r=>r.weekly_detail_consent_at).slice(0,3),results=[];
  let partial=false;const started=Date.now();
@@ -157,7 +158,7 @@ export async function handler(event){
  }
  const latest=await eligible(),controlNow=await musicControl(q);
  if(!controlNow?.enabled||controlNow.suspended||!controlNow.home_enabled||!musicHomeAllowed()||!await one("SELECT 1 FROM integrations WHERE owner=$1 AND provider='lastfm'",[uid]))return respond(200,{enabled:false,items:[]});
- return respond(200,{enabled:true,partial,items:results.filter(x=>latest.some(r=>sameLink(r,x.row))).map(x=>({id:x.row.id,name:name(x.row),artists:x.artists,fetchedAt:x.fetchedAt}))});
+ return respond(200,{enabled:true,partial,cooldownSeconds:await cooldownSeconds(),items:results.filter(x=>latest.some(r=>sameLink(r,x.row))).map(x=>({id:x.row.id,name:name(x.row),artists:x.artists,fetchedAt:x.fetchedAt}))});
  }
  if(route==='musicAffinity'&&get){
  const c=await musicControl(q);if(!lastfmConfigured()||!c?.enabled||c.suspended||!c.affinity_enabled||!musicCollectiveAllowed())return respond(200,{enabled:false});

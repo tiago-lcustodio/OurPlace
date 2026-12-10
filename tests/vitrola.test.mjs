@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
-import {musicShell,musicPeriods,homeMusicShell,weeklyCard,weeklyCarousel} from '../public/vitrola.js';
+import {musicShell,musicPeriods,homeMusicShell,weeklyCard,weeklyCarousel,weeklyButtonState,mountHomeMusic} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
 test('cache never exceeds freshness or local ceiling',()=>{
@@ -77,3 +77,5 @@ test('weekly cards reuse vinyl rows and show only authorized playcounts',()=>{co
 test('weekly home describes the single five-artist format',()=>{assert.match(homeMusicShell(),/Até cinco artistas por pessoa nos últimos sete dias, com número de reproduções/)});
 
 test('weekly carousel keeps multiple rankings in one keyboard-accessible region',()=>{const rows=['A','B','C'].map((name,i)=>({id:String(i+1),name,artists:[{name:'Artist',plays:4}],fetchedAt:'2026-12-10T12:00:00Z'}));const html=weeklyCarousel(rows);assert.match(html,/class="weekly-carousel" role="region"/);assert.match(html,/tabindex="0"/);assert.equal((html.match(/class="weekly-card"/g)||[]).length,3);assert.match(html,/Deslize para o lado/)});
+
+test('weekly reveal button distinguishes loading, empty, failure, cooldown and ready',()=>{assert.equal(weeklyButtonState({loading:true}).disabled,true);assert.equal(weeklyButtonState({available:0}).label,'Nenhuma Vitrola autorizada');assert.equal(weeklyButtonState({failed:true}).disabled,false);assert.equal(weeklyButtonState({available:1,cooldownUntil:61000,now:23000}).label,'Nova consulta em 38 s');assert.equal(weeklyButtonState({available:1,cooldownUntil:61000,now:61000}).disabled,false)});
