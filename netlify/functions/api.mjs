@@ -149,7 +149,7 @@ export async function handler(event){
  if(Date.now()-started>14000){partial=true;break}
  if(!(await eligible()).some(x=>sameLink(x,r)))continue;
  try{
- const fresh=await musicGuard.call(()=>musicSection(r.external_name,'artists','7day'));
+ const fresh=await musicGuard.call(()=>musicSection(r.external_name,'artists','7day',3));
  await countOp('lastfm_weekly_external');
  results.push({row:r,artists:fresh.items.slice(0,3).map(t=>({name:t.name,plays:t.plays})),fetchedAt:fresh.fetchedAt});
  }catch(e){await countOp('lastfm_weekly_failed');partial=true;if(e.status!==400)break}
