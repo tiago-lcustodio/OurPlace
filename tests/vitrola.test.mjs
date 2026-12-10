@@ -73,3 +73,5 @@ test('heuristic is opt-in and never overrides explicit freshness or restrictions
 test('weekly home exposes a manual reveal and local directory',()=>{const html=homeMusicShell();assert.match(html,/Vitrolas da semana/);assert.match(html,/Vitrolas disponíveis/);assert.match(html,/Revelar o que estão ouvindo/);assert.match(html,/id="music-reveal" disabled/)});
 
 test('weekly cards reuse vinyl rows and show only authorized playcounts',()=>{const html=weeklyCard({id:'1',name:'<script>',artists:[{name:'A',plays:1},{name:'B',plays:24},{name:'C'}],fetchedAt:'2026-12-10T12:00:00Z'});assert.match(html,/Mais ouvidos na semana/);assert.match(html,/music-row/);assert.match(html,/1 reprodução</);assert.match(html,/24 reproduções/);assert.doesNotMatch(html,/0 reproduções/);assert.doesNotMatch(html,/<script>/)});
+
+test('weekly home describes the single five-artist format',()=>{assert.match(homeMusicShell(),/Até cinco artistas por pessoa nos últimos sete dias, com número de reproduções/)});
