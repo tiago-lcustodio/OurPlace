@@ -175,6 +175,7 @@ CREATE INDEX IF NOT EXISTS lastfm_cache_expiry ON lastfm_cache(expires);
 
 -- v0.10.0: global operational guard; collective features default OFF.
 ALTER TABLE integrations ADD COLUMN IF NOT EXISTS home_consent_at timestamptz;
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS weekly_consent_at timestamptz;
 CREATE TABLE IF NOT EXISTS lastfm_control (
  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
  enabled boolean NOT NULL DEFAULT true,

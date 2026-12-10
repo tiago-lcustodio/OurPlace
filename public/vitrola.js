@@ -32,16 +32,26 @@ export function mountMusic(root,api){
  return dispose;
 }
 
-export function homeMusicShell(){return '<section class="panel" id="music-home"><h3>Vitrolas no ar</h3><label>Mostrar <select id="music-scope"><option value="all">Todos</option><option value="friends">Meus amigos</option></select></label><div id="music-home-items" aria-live="polite"></div><p class="muted">Dados musicais fornecidos pelo <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>. Apenas participantes que autorizaram, respeitando suas permissões. <a href="#integrations">Gerenciar compartilhamento</a>.</p></section>'}
+export function homeMusicShell(){return '<section class="panel" id="music-home"><h3>Vitrolas da semana</h3><p>Descubra o que anda tocando nas vitrolas dos membros.</p><label>Mostrar <select id="music-scope"><option value="all">Todos</option><option value="friends">Meus amigos</option></select></label><h4>Vitrolas disponíveis</h4><div id="music-home-links" aria-live="polite"></div><h4>O que andam ouvindo?</h4><p>Até três artistas por pessoa nos últimos sete dias. Consulta somente mediante solicitação.</p><button type="button" id="music-reveal" disabled>Revelar o que estão ouvindo</button><div id="music-home-items" aria-live="polite"></div><p class="muted">Dados musicais fornecidos pelo <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>. <a href="#integrations">Gerenciar compartilhamento</a>.</p></section>'}
 export function mountHomeMusic(root,api){
- let stopped=false,visible=false,busy=false,last=0,sequence=0,expiryTimer;
- const scope=root.querySelector('#music-scope'),items=root.querySelector('#music-home-items'),active=()=>!stopped&&root.isConnected;
- function paint(rows){clearTimeout(expiryTimer);if(!active())return;const current=rows.filter(r=>+new Date(r.expires)>Date.now());
- items.innerHTML=current.length?'<ul class="music-list">'+current.map(r=>'<li class="music-row">'+record(r.artist+' '+r.track)+'<div><strong>'+lastLink({name:r.track,artist:r.artist},'recent')+'</strong><span>'+esc(r.artist)+'</span><a href="#vitrola/'+esc(r.id)+'">'+esc(r.name)+'</a><small>Em reprodução na última consulta: '+esc(new Date(r.fetchedAt).toLocaleString('pt-BR'))+'</small><small><a href="https://www.last.fm/user/'+esc(enc(r.username))+'" target="_blank" rel="noopener noreferrer">Perfil no Last.fm</a></small></div></li>').join('')+'</ul>':'<p class="muted">Nenhuma reprodução disponível neste momento.</p>';
- if(current.length)expiryTimer=setTimeout(()=>paint(current),Math.max(50,Math.min(...current.map(r=>+new Date(r.expires)-Date.now()))+50))}
- async function load(){if(!active()||!visible||document.hidden||busy)return;busy=true;last=Date.now();const seq=++sequence;try{const v=await api('musicHome?scope='+enc(scope.value));if(!active()||seq!==sequence)return;if(!v.enabled){root.hidden=true;dispose();return}paint(v.items)}catch{if(active()&&seq===sequence)paint([])}finally{busy=false;if(active()&&seq!==sequence)load()}}
- const change=()=>{sequence++;paint([]);last=0;load()},tick=()=>{if(!document.hidden&&visible&&Date.now()-last>=120000)load()};
- const observer=new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);tick()});const timer=setInterval(tick,15000);
- function dispose(){stopped=true;observer.disconnect();clearInterval(timer);clearTimeout(expiryTimer);document.removeEventListener('visibilitychange',tick)}
- scope.addEventListener('change',change);document.addEventListener('visibilitychange',tick);observer.observe(root);return dispose;
+ let stopped=false,sequence=0,busy=false,available=0,cooldownUntil=0,timer;
+ const scope=root.querySelector('#music-scope'),links=root.querySelector('#music-home-links'),items=root.querySelector('#music-home-items'),button=root.querySelector('#music-reveal'),active=()=>!stopped&&root.isConnected;
+ const update=()=>{if(active())button.disabled=busy||!available||Date.now()<cooldownUntil};
+ function cooldown(){clearTimeout(timer);cooldownUntil=Date.now()+60000;update();timer=setTimeout(update,60000)}
+ async function list(){
+ const seq=++sequence;available=0;update();items.textContent='';links.textContent='Carregando vitrolas...';
+ try{const v=await api('musicHome?scope='+enc(scope.value));if(!active()||seq!==sequence)return;if(!v.enabled){root.hidden=true;return}
+ links.innerHTML=v.vitrolas.length?'<ul>'+v.vitrolas.map(r=>'<li><a href="#vitrola/'+esc(r.id)+'">Vitrola de '+esc(r.name)+'</a></li>').join('')+'</ul>':'<p class="muted">Nenhuma Vitrola disponível neste filtro.</p>';
+ available=v.revealCount;if(!available)items.textContent='Nenhum membro autorizou o compartilhamento semanal neste filtro.';update();
+ }catch(e){if(active()&&seq===sequence){links.textContent=e.message;update()}}
+ }
+ async function reveal(){
+ if(!active()||busy||!available||Date.now()<cooldownUntil)return;
+ busy=true;cooldown();const seq=sequence;items.textContent='Consultando Last.fm...';
+ try{const v=await api('musicHome',{scope:scope.value});if(!active()||seq!==sequence)return;if(!v.enabled){root.hidden=true;return}
+ items.innerHTML=(v.items.length?v.items.map(r=>'<div><h4><a href="#vitrola/'+esc(r.id)+'">'+esc(r.name)+'</a></h4>'+(r.artists.length?'<ol>'+r.artists.map(t=>'<li>'+lastLink(t,'artists')+'</li>').join('')+'</ol>':'<p class="muted">Sem artistas neste período.</p>')+'<p class="muted">Consultado em '+esc(new Date(r.fetchedAt).toLocaleString('pt-BR'))+'</p></div>').join(''):'<p class="muted">Nenhum ranking disponível.</p>')+(v.partial?'<p class="muted">Consulta parcial: alguns resultados não puderam ser obtidos. Tente novamente após o intervalo.</p>':'');
+ }catch(e){if(active()&&seq===sequence)items.textContent=e.message}finally{busy=false;update()}
+ }
+ function dispose(){stopped=true;sequence++;clearTimeout(timer);scope.removeEventListener('change',list);button.removeEventListener('click',reveal)}
+ scope.addEventListener('change',list);button.addEventListener('click',reveal);list();return dispose;
 }

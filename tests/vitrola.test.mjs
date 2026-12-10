@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
-import {musicShell,musicPeriods} from '../public/vitrola.js';
+import {musicShell,musicPeriods,homeMusicShell} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
 test('cache never exceeds freshness or local ceiling',()=>{
@@ -69,3 +69,5 @@ test('heuristic is opt-in and never overrides explicit freshness or restrictions
  assert.equal(cacheDecision(h({'cache-control':'max-age=15'}),60,now,on).ttl,15);
  assert.equal(cacheDecision(h({}),21600,now,{...on,heuristicTarget:1800}).ttl,1800);
 });
+
+test('weekly home exposes a manual reveal and local directory',()=>{const html=homeMusicShell();assert.match(html,/Vitrolas da semana/);assert.match(html,/Vitrolas disponíveis/);assert.match(html,/Revelar o que estão ouvindo/);assert.match(html,/id="music-reveal" disabled/)});
