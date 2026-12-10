@@ -39,8 +39,8 @@ test('cache diagnostics distinguish rejection reasons without relaxing policy',(
  [{'vary':'Accept-Encoding','cache-control':'max-age=120'},'vary_accept_encoding'],
  [{'vary':'Accept-Encoding, User-Agent','cache-control':'max-age=120'},'vary'],
  [{'vary':'*','cache-control':'max-age=120'},'vary_star'],
- [{},'no_freshness'],
- [{'expires':'invalid'},'no_freshness'],
+ [{},'freshness_absent'],
+ [{'expires':'invalid'},'invalid_expires'],
  [{'cache-control':'max-age=0'},'expired'],
  [{'cache-control':'max-age=60','age':'60'},'expired'],
  [{'expires':'Tue, 08 Dec 2026 19:00:00 GMT'},'expired']
@@ -48,4 +48,24 @@ test('cache diagnostics distinguish rejection reasons without relaxing policy',(
  for(const [headers,reason] of cases){assert.deepEqual(cacheDecision(h(headers),60,now),{ttl:0,reason});assert.equal(cacheSeconds(h(headers),60,now),0)}
  assert.deepEqual(cacheDecision(h({'cache-control':'public, max-age=120','age':'30'}),60,now),{ttl:60,reason:null});
  assert.deepEqual(cacheDecision(h({'cache-control':'no-store, no-cache','vary':'*'}),60,now),{ttl:0,reason:'no_store'});
+});
+
+test('strict freshness parsing rejects malformed and duplicate values',()=>{
+ for(const v of ['60abc','-1','1.5','"60x"','60, max-age=90','', '9007199254740992'])assert.equal(cacheDecision(h({'cache-control':'max-age='+v}),60,now).reason,'invalid_max_age');
+ assert.equal(cacheDecision(h({'cache-control':'max-age=60,s-maxage=abc'}),60,now).reason,'invalid_s_maxage');
+ for(const v of ['0','2026-12-09','Wed, 31 Feb 2026 20:00:00 GMT',''])assert.equal(cacheDecision(h({'expires':v}),60,now).reason,'invalid_expires');
+ assert.equal(cacheDecision(h({'cache-control':'max-age=60','age':'abc'}),60,now).reason,'invalid_age');
+ assert.equal(cacheDecision(h({'cache-control':'max-age=60','date':'invalid'}),60,now).reason,'invalid_date');
+ assert.equal(cacheSeconds(h({'cache-control':'max-age="60"'}),60,now),60);
+});
+test('heuristic is opt-in and never overrides explicit freshness or restrictions',()=>{
+ const off={status:200,publicGet:true,heuristic:false,heuristicTarget:60},on={...off,heuristic:true};
+ assert.deepEqual(cacheDecision(h({}),60,now,off),{ttl:0,reason:'heuristic_candidate'});
+ assert.deepEqual(cacheDecision(h({}),60,now,on),{ttl:60,reason:null,mode:'heuristic'});
+ assert.equal(cacheDecision(h({'age':'20'}),60,now,on).ttl,40);
+ for(const headers of [{'cache-control':'no-store'},{'cache-control':'private'},{'cache-control':'no-cache'},{'cache-control':'max-age=0'},{'expires':'0'},{'vary':'Accept-Encoding'},{'set-cookie':'x=y'},{'cache-control':'must-revalidate'},{'cache-control':'max-age=12bad'}])assert.equal(cacheDecision(h(headers),60,now,on).ttl,0);
+ assert.equal(cacheDecision(h({}),60,now,{...on,status:201}).ttl,0);
+ assert.equal(cacheDecision(h({}),60,now,{...on,publicGet:false}).ttl,0);
+ assert.equal(cacheDecision(h({'cache-control':'max-age=15'}),60,now,on).ttl,15);
+ assert.equal(cacheDecision(h({}),21600,now,{...on,heuristicTarget:1800}).ttl,1800);
 });

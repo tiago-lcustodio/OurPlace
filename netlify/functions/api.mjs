@@ -100,7 +100,7 @@ export async function handler(event){
  }
  if(route==='adminMusic'){
  if(!admin)fail('Acesso restrito',403);
- if(get){const c=await musicControl(q);const m=await one("SELECT * FROM lastfm_metrics WHERE day=(now() AT TIME ZONE 'UTC')::date");const cache=await one("SELECT count(*)::int AS entries,coalesce(sum(octet_length(payload::text)),0)::text AS bytes FROM lastfm_cache WHERE expires>now()");const keys=['recent','artists','albums','tracks'].flatMap(k=>cacheReasons.map(r=>'lastfm_cache_'+k+'_'+r));const diagnostics=await q("SELECT kind,count::text AS count FROM operational_counts WHERE day=(now() AT TIME ZONE 'UTC')::date AND kind=ANY($1::text[])",[keys]);return respond(200,{enabled:c.enabled,home_enabled:c.home_enabled,affinity_enabled:c.affinity_enabled,minute_limit:c.minute_limit,daily_limit:c.daily_limit,suspended:c.suspended,pause_until:c.pause_until,last_error:c.last_error,failures:c.failures,busy:!!c.lease_until&&+new Date(c.lease_until)>Date.now(),home_allowed:musicHomeAllowed(),collective_authorized:musicCollectiveAllowed(),configured:lastfmConfigured(),metrics:m||{},cache,diagnostics})}
+ if(get){const c=await musicControl(q);const m=await one("SELECT * FROM lastfm_metrics WHERE day=(now() AT TIME ZONE 'UTC')::date");const cache=await one("SELECT count(*)::int AS entries,coalesce(sum(octet_length(payload::text)),0)::text AS bytes FROM lastfm_cache WHERE expires>now()");const keys=['recent','artists','albums','tracks'].flatMap(k=>cacheReasons.map(r=>'lastfm_cache_'+k+'_'+r));const diagnostics=await q("SELECT kind,count::text AS count FROM operational_counts WHERE day=(now() AT TIME ZONE 'UTC')::date AND kind=ANY($1::text[])",[keys]);return respond(200,{enabled:c.enabled,home_enabled:c.home_enabled,affinity_enabled:c.affinity_enabled,minute_limit:c.minute_limit,daily_limit:c.daily_limit,suspended:c.suspended,pause_until:c.pause_until,last_error:c.last_error,failures:c.failures,busy:!!c.lease_until&&+new Date(c.lease_until)>Date.now(),home_allowed:musicHomeAllowed(),collective_authorized:musicCollectiveAllowed(),configured:lastfmConfigured(),metrics:m||{},cache,diagnostics,heuristic_enabled:process.env.LASTFM_HEURISTIC_CACHE==='true'})}
  if(d.action==='settings'){
  const minute=Number(d.minute_limit),daily=Number(d.daily_limit);
  if(!Number.isInteger(minute)||minute<1||minute>30||!Number.isInteger(daily)||daily<1||daily>2000)fail('Limites inválidos');
@@ -152,6 +152,7 @@ export async function handler(event){
  result=await musicGuard.call(async()=>{
  const fresh=await musicSection(row.external_name,kind,period);
  if(fresh.ttl>0&&Buffer.byteLength(JSON.stringify(fresh.items))<=14000){
+ if(fresh.cacheMode==='heuristic')await countCacheReason(kind,'heuristic_used');
  await tx(async run=>{
  await run('SELECT pg_advisory_xact_lock(906080)');
  const [current]=await run("SELECT external_name,linked_at FROM integrations WHERE owner=$1 AND provider='lastfm' FOR UPDATE",[u]);

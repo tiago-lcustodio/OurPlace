@@ -98,3 +98,7 @@ A Home experimental possui controle administrativo independente da Sintonia. Nã
 ## v0.10.2 — Diagnóstico do cache Last.fm
 
 Administração > Integração musical > Diagnóstico de cache apresenta contadores UTC por motivo principal, separados entre recentes e estatísticas. Os contadores usam operational_counts e a retenção existente de 90 dias. Nenhum cabeçalho bruto, URL, identidade ou conteúdo musical é registrado no diagnóstico. Motivos antigos não são recuperáveis. Vary: Accept-Encoding é distinguido de Vary: * e outros campos, mas continua impedindo cache, assim como antes. Nenhuma alteração de TTL, permissões, limites ou chamadas externas. Sem migração.
+
+## v0.10.3 — Validação de cabeçalhos
+
+Distingue ausência de validade, diretivas inválidas ou duplicadas, datas inválidas, expiração e candidatos heurísticos. O painel usa somente categorias agregadas, sem cabeçalhos brutos. LASTFM_HEURISTIC_CACHE permanece desativado por padrão; não definir como true até confirmar elegibilidade e licença. Se posteriormente habilitado, limita a 60 s para recentes e 1800 s para estatísticas, descontando idade, somente GET público de música HTTP 200 sem validade explícita nem restrições. auth.getSession nunca usa esse cache. Nenhuma consulta adicional e nenhuma migração.
