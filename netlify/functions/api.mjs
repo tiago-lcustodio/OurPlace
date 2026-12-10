@@ -38,10 +38,11 @@ const musicGuard=makeGuard({tx});
 let weeklySchema;
 function ensureWeeklySchema(){
  if(!weeklySchema)weeklySchema=tx(async run=>{
- if((await run("SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='integrations' AND column_name='weekly_consent_at'")).length)return;
+ if((await run("SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='integrations' AND column_name='weekly_detail_consent_at'")).length)return;
  await run("SET LOCAL lock_timeout='3s'");
  await run("SELECT pg_advisory_xact_lock(906104)");
  await run("ALTER TABLE integrations ADD COLUMN IF NOT EXISTS weekly_consent_at timestamptz;");
+ await run("ALTER TABLE integrations ADD COLUMN IF NOT EXISTS weekly_detail_consent_at timestamptz;");
  }).catch(e=>{weeklySchema=null;throw e});
  return weeklySchema;
 }
@@ -92,11 +93,11 @@ export async function handler(event){
  if(jailed&&!['me','logout','appeal','deleteAccount','discipline'].includes(route))fail('Conta temporariamente suspensa',403);
  if(route==='integrations'){
  await ensureWeeklySchema();
- const current=()=>one("SELECT external_name,visibility,linked_at,weekly_consent_at FROM integrations WHERE owner=$1 AND provider='lastfm'",[uid]);
+ const current=()=>one("SELECT external_name,visibility,linked_at,weekly_consent_at,weekly_detail_consent_at FROM integrations WHERE owner=$1 AND provider='lastfm'",[uid]);
  if(get)return respond(200,{enabled:await musicEnabled(),lastfm:await current()||null});
  if(d.action==='disconnect'){await tx(async run=>{await run('SELECT id FROM users WHERE id=$1 FOR UPDATE',[uid]);await run("DELETE FROM tokens WHERE user_id=$1 AND kind='lastfm_link'",[uid]);await run("DELETE FROM integrations WHERE owner=$1 AND provider='lastfm'",[uid])});return respond(200,{ok:true})}
  if(d.action==='privacy'){if(!['private','friends','members'].includes(d.visibility))fail('Visibilidade inválida');await q("UPDATE integrations SET visibility=$2 WHERE owner=$1 AND provider='lastfm'",[uid,d.visibility]);return respond(200,{ok:true})}
- if(d.action==='weeklyConsent'){if(!['on','off'].includes(d.consent))fail('Consentimento inválido');if(!await current())fail('Vincule Last.fm primeiro');await q("UPDATE integrations SET weekly_consent_at=CASE WHEN $2='on' THEN now() ELSE NULL END WHERE owner=$1 AND provider='lastfm'",[uid,d.consent]);return respond(200,{ok:true})}
+ if(d.action==='weeklyConsent'){if(!['on','off'].includes(d.consent))fail('Consentimento inválido');if(!await current())fail('Vincule Last.fm primeiro');await q("UPDATE integrations SET weekly_consent_at=CASE WHEN $2='on' THEN now() ELSE NULL END,weekly_detail_consent_at=CASE WHEN $2='on' AND $3::boolean THEN now() ELSE NULL END WHERE owner=$1 AND provider='lastfm'",[uid,d.consent,d.detail===true||d.detail==='true']);return respond(200,{ok:true})}
  if(!await musicEnabled())fail('Last.fm ainda não configurado ou pausado',503);
  if(d.action==='start'){if(await current())fail('Desvincule a conta atual primeiro');await rate('lastfm-start:'+uid,5);if(d.consent!=='on')fail('Confirme a autorização');const state=await issue('lastfm_link',me.email,uid,15,{session:digest(raw)});return respond(200,{url:lastfmAuthorization(state)})}
  if(d.action==='complete'){
@@ -130,7 +131,7 @@ export async function handler(event){
  const scope=get?event.queryStringParameters?.scope||'all':d.scope;
  if(!['all','friends'].includes(scope))fail('Filtro inválido');
  const friends=scope==='friends';
- const eligible=()=>q(`SELECT u.id,u.first_name,u.last_name,i.external_name,i.linked_at,i.weekly_consent_at
+ const eligible=()=>q(`SELECT u.id,u.first_name,u.last_name,i.external_name,i.linked_at,i.weekly_consent_at,i.weekly_detail_consent_at
  FROM integrations i JOIN users u ON u.id=i.owner
  WHERE i.provider='lastfm' AND (u.jailed_until IS NULL OR u.jailed_until<=now())
  AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))
@@ -144,14 +145,14 @@ export async function handler(event){
  await countOp('lastfm_weekly_reveals');
  const rows=(await eligible()).filter(r=>r.weekly_consent_at).slice(0,3),results=[];
  let partial=false;const started=Date.now();
- const sameLink=(a,b)=>String(a.id)===String(b.id)&&a.external_name===b.external_name&&+new Date(a.linked_at)===+new Date(b.linked_at)&&+new Date(a.weekly_consent_at)===+new Date(b.weekly_consent_at);
+ const sameLink=(a,b)=>String(a.id)===String(b.id)&&a.external_name===b.external_name&&+new Date(a.linked_at)===+new Date(b.linked_at)&&+new Date(a.weekly_consent_at)===+new Date(b.weekly_consent_at)&&+new Date(a.weekly_detail_consent_at)===+new Date(b.weekly_detail_consent_at);
  for(const r of rows){
  if(Date.now()-started>14000){partial=true;break}
  if(!(await eligible()).some(x=>sameLink(x,r)))continue;
  try{
- const fresh=await musicGuard.call(()=>musicSection(r.external_name,'artists','7day',3));
+ const fresh=await musicGuard.call(()=>musicSection(r.external_name,'artists','7day',r.weekly_detail_consent_at?5:3));
  await countOp('lastfm_weekly_external');
- results.push({row:r,artists:fresh.items.slice(0,3).map(t=>({name:t.name,plays:t.plays})),fetchedAt:fresh.fetchedAt});
+ results.push({row:r,artists:fresh.items.slice(0,r.weekly_detail_consent_at?5:3).map(t=>({name:t.name,...(r.weekly_detail_consent_at?{plays:t.plays}:{})})),fetchedAt:fresh.fetchedAt});
  }catch(e){await countOp('lastfm_weekly_failed');partial=true;if(e.status!==400)break}
  }
  const latest=await eligible(),controlNow=await musicControl(q);
