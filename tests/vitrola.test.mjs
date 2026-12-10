@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
-import {musicShell,musicPeriods,homeMusicShell,weeklyCard} from '../public/vitrola.js';
+import {musicShell,musicPeriods,homeMusicShell,weeklyCard,weeklyCarousel} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
 test('cache never exceeds freshness or local ceiling',()=>{
@@ -75,3 +75,5 @@ test('weekly home exposes a manual reveal and local directory',()=>{const html=h
 test('weekly cards reuse vinyl rows and show only authorized playcounts',()=>{const html=weeklyCard({id:'1',name:'<script>',artists:[{name:'A',plays:1},{name:'B',plays:24},{name:'C'}],fetchedAt:'2026-12-10T12:00:00Z'});assert.match(html,/Mais ouvidos na semana/);assert.match(html,/music-row/);assert.match(html,/1 reprodução</);assert.match(html,/24 reproduções/);assert.doesNotMatch(html,/0 reproduções/);assert.doesNotMatch(html,/<script>/)});
 
 test('weekly home describes the single five-artist format',()=>{assert.match(homeMusicShell(),/Até cinco artistas por pessoa nos últimos sete dias, com número de reproduções/)});
+
+test('weekly carousel keeps multiple rankings in one keyboard-accessible region',()=>{const rows=['A','B','C'].map((name,i)=>({id:String(i+1),name,artists:[{name:'Artist',plays:4}],fetchedAt:'2026-12-10T12:00:00Z'}));const html=weeklyCarousel(rows);assert.match(html,/class="weekly-carousel" role="region"/);assert.match(html,/tabindex="0"/);assert.equal((html.match(/class="weekly-card"/g)||[]).length,3);assert.match(html,/Deslize para o lado/)});

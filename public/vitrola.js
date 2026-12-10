@@ -34,10 +34,13 @@ export function mountMusic(root,api){
 
 export function homeMusicShell(){return '<section class="panel" id="music-home"><div class="music-title weekly-title"><span class="vinyl vinyl-2" aria-hidden="true"><i></i></span><div><h3>Vitrolas da semana</h3><p class="muted">Os últimos sete dias em música.</p></div></div><p>Descubra o que anda tocando nas vitrolas dos membros.</p><label>Mostrar <select id="music-scope"><option value="all">Todos</option><option value="friends">Meus amigos</option></select></label><h4>Vitrolas disponíveis</h4><div id="music-home-links" aria-live="polite"></div><h4>O que andam ouvindo?</h4><p>Até cinco artistas por pessoa nos últimos sete dias, com número de reproduções. Consulta somente mediante solicitação.</p><button type="button" id="music-reveal" disabled>Revelar o que estão ouvindo</button><div id="music-home-items" aria-live="polite"></div><p class="muted">Discos ilustrativos originais do OurPlace, não capas oficiais. Dados musicais fornecidos pelo <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>. <a href="#integrations">Gerenciar compartilhamento</a>.</p></section>'}
 export function weeklyCard(r){return '<article class="weekly-card"><h4><a href="#vitrola/'+esc(r.id)+'">'+esc(r.name)+'</a></h4><p class="muted">Mais ouvidos na semana</p>'+(r.artists.length?'<ol class="music-list weekly-ranking">'+r.artists.map(t=>row(t,'artists')).join('')+'</ol>':'<p class="muted">Sem artistas neste período.</p>')+'<p class="muted weekly-time">Consultado em '+esc(new Date(r.fetchedAt).toLocaleString('pt-BR'))+'</p></article>'}
+export function weeklyCarousel(rows){return '<div class="weekly-carousel" role="region" aria-label="Rankings musicais dos membros" tabindex="0">'+rows.map(weeklyCard).join('')+'</div><p class="muted weekly-carousel-hint" hidden>Deslize para o lado para ver outras Vitrolas.</p>'}
 export function mountHomeMusic(root,api){
  let stopped=false,sequence=0,busy=false,available=0,cooldownUntil=0,timer;
  const scope=root.querySelector('#music-scope'),links=root.querySelector('#music-home-links'),items=root.querySelector('#music-home-items'),button=root.querySelector('#music-reveal'),active=()=>!stopped&&root.isConnected;
  const update=()=>{if(active())button.disabled=busy||!available||Date.now()<cooldownUntil};
+ const updateHint=()=>{const track=items.querySelector('.weekly-carousel'),hint=items.querySelector('.weekly-carousel-hint');if(track&&hint)hint.hidden=track.scrollWidth<=track.clientWidth+2};
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(updateHint):null;observer?.observe(items);
  function cooldown(){clearTimeout(timer);cooldownUntil=Date.now()+60000;update();timer=setTimeout(update,60000)}
  async function list(){
  const seq=++sequence;available=0;update();items.textContent='';links.textContent='Carregando vitrolas...';
@@ -50,9 +53,9 @@ export function mountHomeMusic(root,api){
  if(!active()||busy||!available||Date.now()<cooldownUntil)return;
  busy=true;cooldown();const seq=sequence;items.textContent='Consultando Last.fm...';
  try{const v=await api('musicHome',{scope:scope.value});if(!active()||seq!==sequence)return;if(!v.enabled){root.hidden=true;return}
- items.innerHTML=(v.items.length?v.items.map(weeklyCard).join(''):'<p class="muted">Nenhum ranking disponível.</p>')+(v.partial?'<p class="muted">Consulta parcial: alguns resultados não puderam ser obtidos. Tente novamente após o intervalo.</p>':'');
+ items.innerHTML=(v.items.length?weeklyCarousel(v.items):'<p class="muted">Nenhum ranking disponível.</p>')+(v.partial?'<p class="muted">Consulta parcial: alguns resultados não puderam ser obtidos. Tente novamente após o intervalo.</p>':'');updateHint();
  }catch(e){if(active()&&seq===sequence)items.textContent=e.message}finally{busy=false;update()}
  }
- function dispose(){stopped=true;sequence++;clearTimeout(timer);scope.removeEventListener('change',list);button.removeEventListener('click',reveal)}
+ function dispose(){stopped=true;sequence++;observer?.disconnect();clearTimeout(timer);scope.removeEventListener('change',list);button.removeEventListener('click',reveal)}
  scope.addEventListener('change',list);button.addEventListener('click',reveal);list();return dispose;
 }
