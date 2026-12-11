@@ -56,3 +56,6 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 
 /* v0.10.17 — immediate feedback during visibility dwell and musical request */
 #music-home.neighborhood-tuning #music-home-status{font-style:italic;color:#425f7c} @media(prefers-reduced-motion:no-preference){#music-home.neighborhood-tuning .neighborhood-title .vinyl i{animation:neighborhood-pulse 1.4s ease-in-out infinite alternate}@keyframes neighborhood-pulse{to{opacity:.55}}}
+
+/* Compact birthday calendar in the existing home panel. */
+.birthday-note{margin:0 0 8px;font-size:.85rem}.birthday-list{max-height:340px;overflow-y:auto}.birthday-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e4ebf4;text-decoration:none}.birthday-row:last-child{border-bottom:0}.birthday-row .avatar,.birthday-row .placeholder{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;font-size:14px}.birthday-person{flex:1;min-width:0;overflow-wrap:anywhere}.birthday-date{flex-shrink:0;font-size:.8rem;color:#51677e}.birthday-today{color:#356c56;font-weight:700}
