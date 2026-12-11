@@ -413,3 +413,5 @@ INSERT INTO early_members_history_schema(singleton) VALUES(true) ON CONFLICT DO 
 ALTER TABLE integrations ADD COLUMN IF NOT EXISTS recent_home_consent_at timestamptz;
 
 CREATE TABLE IF NOT EXISTS admin_quota_readings (id text PRIMARY KEY, used double precision NOT NULL CHECK(used>=0), quota_limit double precision NOT NULL CHECK(quota_limit>0), reset_at timestamptz, observed_at timestamptz NOT NULL DEFAULT now());
+
+CREATE TABLE IF NOT EXISTS admin_quota_history (id text NOT NULL, day date NOT NULL, source text NOT NULL, used double precision NOT NULL CHECK(used>=0), quota_limit double precision, reset_at timestamptz, observed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(id,day,source));
