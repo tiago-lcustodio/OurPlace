@@ -1,6 +1,6 @@
-import {overviewView} from './admin-overview.js?v=0.10.22';
-import {historyPhrase} from './history-phrases.js?v=0.10.22';
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.22';
+import {overviewView} from './admin-overview.js?v=0.10.23';
+import {historyPhrase} from './history-phrases.js?v=0.10.23';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.23';
 import {readLastfmReturn} from './integration-return.js';
 import {slogans,receptions,pickGreeting,personalize} from './greetings.js';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');

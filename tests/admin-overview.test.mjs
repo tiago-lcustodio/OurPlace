@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {overviewQueries,readOverview} from '../lib/admin-overview.mjs';
-import {goalProgress,chart,overviewView} from '../public/admin-overview.js';
+import {goalProgress,chart,overviewView,progressBar} from '../public/admin-overview.js';
 test('goal is capped visually without changing actual count',()=>{assert.deepEqual(goalProgress(12),{members:12,target:10,percent:100});assert.equal(goalProgress(7).percent,70)});
 test('chart escapes labels, exposes table and handles empty rows',()=>{const html=chart('<script>',[{day:'2026-12-11',n:0}],[{key:'n',label:'<label>'}]);assert.doesNotMatch(html,/<script>|<label>/);assert.match(html,/<table>/);assert.match(chart('Test',[],[]),/Sem registros/)});
 test('aggregate service only reads database and never claims external uptime or costs',async()=>{
@@ -11,3 +11,5 @@ test('aggregate service only reads database and never claims external uptime or 
  assert.equal(calls,6);assert.equal(d.lastfm.dayUsed,2);assert.equal(d.lastfm.today.external_calls,2);
  const html=overviewView(d);assert.match(html,/7 \/ 10 membros/);assert.match(html,/Não coletado/);assert.match(html,/não monitorado/);assert.match(html,/1 MiB/);assert.match(html,/Moderação/);assert.match(html,/Sustentabilidade/);
 });
+
+test('native progress renders 39 of 2000 without inline styles and clamps bounds',()=>{const html=progressBar('Last.fm',39/2000*100);assert.match(html,/max="100" value="1.95"/);assert.doesNotMatch(html,/style=/);assert.match(progressBar('Meta',150),/value="100"/);assert.match(progressBar('Meta',-2),/value="0"/);const page=overviewView({timestamp:'2026-12-11T12:00:00Z',totals:{members:7},lastfm:{dailyLimit:2000,dayUsed:39}});assert.match(page,/value="70"/);assert.match(page,/value="1.95"/);assert.match(page,/1,95%/);assert.doesNotMatch(page,/style=/)});
