@@ -2,7 +2,7 @@ import {makeGuard,control as musicControl,metric as musicMetric,commonArtists} f
 import {cacheReasons} from '../../lib/lastfm.mjs';
 import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
-import {historyMigration,historyReconstructionMigration,socialHistoryMigration,earlyMembersHistoryMigration,socialAnniversaries,milestoneEntry} from '../../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,socialHistoryMigration,earlyMembersHistoryMigration,socialAnniversaries,milestoneEntry,orderSocialHistory} from '../../lib/history.mjs';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
 import {token,digest,code,hash,verify,password} from '../../lib/security.mjs';
@@ -244,9 +244,11 @@ export async function handler(event){
  if(route==='heritage'&&get){
  await ensureHistorySchema();
  const manual=await q('SELECT id,day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
+ const founding=await q("SELECT id,day::text AS day,title,body FROM heritage_history WHERE day<=current_date AND lower(trim(title)) IN ('o nascimento do ourplace','fundação do ourplace') ORDER BY day,id LIMIT 1");
+ for(const entry of founding)if(!manual.some(x=>String(x.id)===String(entry.id)))manual.push(entry);
  const marks=(await q("SELECT scope,threshold,observed,(reconstructed_at IS NOT NULL) AS reconstructed,(coalesce(reconstructed_at,reached_at) AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
  const todayISO=(await one("SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date::text AS day")).day;
- const history=[...manual,...marks,...socialAnniversaries(todayISO)].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
+ const history=orderSocialHistory([...manual,...marks,...socialAnniversaries(todayISO)]);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date());
  const md=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'});
  return respond(200,{history,today:manual.filter(x=>md.format(new Date(x.day+'T12:00:00Z'))===today)});
