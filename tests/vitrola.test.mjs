@@ -72,3 +72,28 @@ test('heuristic is opt-in and never overrides explicit freshness or restrictions
 
 test('compact home removes manual ranking controls',()=>{const html=homeMusicShell();assert.match(html,/Vitrolas da vizinhança/);assert.doesNotMatch(html,/Revelar|Top 5|<select/);assert.match(html,/data-scope="friends"/)});
 test('recent row escapes data and distinguishes snapshot',()=>{const html=neighborhoodRow({id:1,name:'<script>',shared:true},{track:{artist:'A',name:'<song>',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'});assert.match(html,/Em reprodução na consulta/);assert.match(html,/&lt;song&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(neighborhoodTrackLabel(null),/Sem faixa recente/);assert.equal(neighborhoodTrackLabel({playedAt:1000},null,1060000),'Ouviu há 1 min')});
+
+test('lazy music waits for continuous visibility and only queries once',async()=>{
+ const saved={document:globalThis.document,IntersectionObserver:globalThis.IntersectionObserver,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
+ let observer,timers=new Map(),next=0,posts=0;const listeners=new Map();
+ const el=()=>({innerHTML:'',textContent:'',dataset:{},addEventListener(){},removeEventListener(){},setAttribute(){}});
+ const links=el(),status=el(),heading=el(),tabs=[{...el(),dataset:{scope:'all'}},{...el(),dataset:{scope:'friends'}}];
+ const root={isConnected:true,querySelector(s){return {'#music-home-links':links,'#music-home-status':status,'.neighborhood-title':heading}[s]},querySelectorAll(){return tabs}};
+ globalThis.document={hidden:false,addEventListener(k,fn){listeners.set(k,fn)},removeEventListener(k){listeners.delete(k)}};
+ globalThis.IntersectionObserver=class{constructor(fn){observer=fn}observe(){}disconnect(){}};
+ globalThis.setTimeout=(fn,ms)=>{assert.equal(ms,2000);timers.set(++next,fn);return next};
+ globalThis.clearTimeout=id=>timers.delete(id);
+ const flush=async()=>{await Promise.resolve();await Promise.resolve()};
+ const tick=async()=>{const fs=[...timers.values()];timers.clear();for(const fn of fs)fn();await flush()};
+ const show=ratio=>observer([{isIntersecting:ratio>0,intersectionRatio:ratio}]);
+ let dispose;
+ try{
+ dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;assert.equal(data.mode,'recent-visible-v1');return {enabled:true,items:[]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:0}});
+ await flush();assert.equal(posts,0);assert.equal(timers.size,0);
+ show(.5);assert.equal(timers.size,1);show(0);await tick();assert.equal(posts,0);
+ show(.5);document.hidden=true;listeners.get('visibilitychange')();await tick();assert.equal(posts,0);
+ document.hidden=false;listeners.get('visibilitychange')();await tick();assert.equal(posts,1);
+ show(0);show(1);await tick();assert.equal(posts,1);
+ dispose();dispose=null;assert.equal(timers.size,0);
+ }finally{dispose?.();Object.assign(globalThis,saved)}
+});

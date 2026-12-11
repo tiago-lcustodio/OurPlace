@@ -54,9 +54,9 @@ export function mountHomeMusic(root,api){
  catch(e){if(active()&&seq===sequence)status.textContent=e.status===429?'Intervalo de segurança entre consultas.':'Músicas temporariamente indisponíveis.'}
  finally{busy=false;if(active())render()}
  }
- async function list(){const seq=++sequence;ready=false;cancel();rows=[];results.clear();status.textContent='';links.textContent='Carregando Vitrolas…';
- try{const data=await api('musicHome?scope='+enc(scope));if(!active()||seq!==sequence)return;if(!data.enabled){root.hidden=true;return}rows=data.vitrolas||[];ready=true;render();if(attempted)status.textContent='';else if(data.cooldownSeconds>0){attempted=true;status.textContent='Intervalo de segurança entre consultas.'}schedule()}
- catch{if(active()&&seq===sequence)links.textContent='Não foi possível carregar as Vitrolas.'}
+ async function list(){const seq=++sequence;ready=false;cancel();rows=[];status.textContent='';links.textContent='Carregando Vitrolas…';
+ try{const data=await api('musicHome?scope='+enc(scope));if(!active()||seq!==sequence)return;if(!data.enabled){root.hidden=true;return}rows=data.vitrolas||[];const allowed=new Set(rows.filter(r=>r.shared).map(r=>String(r.id)));for(const key of results.keys())if(!allowed.has(key))results.delete(key);ready=true;render();if(attempted)status.textContent='';else if(data.cooldownSeconds>0){attempted=true;status.textContent='Intervalo de segurança entre consultas.'}schedule()}
+ catch{if(active()&&seq===sequence){results.clear();links.textContent='Não foi possível carregar as Vitrolas.'}}
  }
  function change(e){const next=e.currentTarget.dataset.scope;if(next===scope)return;scope=next;for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.scope===scope));list()}
  const onVisibility=()=>schedule();
