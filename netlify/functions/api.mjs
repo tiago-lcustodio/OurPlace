@@ -2,7 +2,7 @@ import {makeGuard,control as musicControl,metric as musicMetric,commonArtists} f
 import {cacheReasons} from '../../lib/lastfm.mjs';
 import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
-import {historyMigration,historyReconstructionMigration,milestoneEntry} from '../../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,socialHistoryMigration,socialAnniversaries,milestoneEntry} from '../../lib/history.mjs';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
 import {token,digest,code,hash,verify,password} from '../../lib/security.mjs';
@@ -38,13 +38,14 @@ const musicGuard=makeGuard({tx});
 let historySchema;
 function ensureHistorySchema(){
  if(!historySchema)historySchema=tx(async run=>{
- const upgraded=async()=> (await run("SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='historical_milestones' AND column_name='reconstructed_at'")).length>0;
+ const upgraded=async()=>!!(await run("SELECT to_regclass('social_history_schema') AS t"))[0]?.t;
  if(await upgraded())return;
  await run("SET LOCAL lock_timeout='4s'");
  await run("SELECT pg_advisory_xact_lock(91009)");
  if(await upgraded())return;
  if(!(await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)await run(historyMigration);
  await run(historyReconstructionMigration);
+ await run(socialHistoryMigration);
  }).catch(e=>{historySchema=null;throw e});
  return historySchema;
 }
@@ -116,6 +117,7 @@ export async function handler(event){
  if(!await musicEnabled())fail('Last.fm ainda não configurado ou pausado',503);
  if(d.action==='start'){if(await current())fail('Desvincule a conta atual primeiro');await rate('lastfm-start:'+uid,5);if(d.consent!=='on')fail('Confirme a autorização');const state=await issue('lastfm_link',me.email,uid,15,{session:digest(raw)});return respond(200,{url:lastfmAuthorization(state)})}
  if(d.action==='complete'){
+ await ensureHistorySchema();
  await rate('lastfm-complete:'+uid,5);
  if(!validCallback(d.state,d.token))fail('Autorização inválida');
  const pending=await one("SELECT token FROM tokens WHERE token=$1 AND kind='lastfm_link' AND user_id=$2 AND expires>now() AND payload->>'session'=$3",[digest(d.state),uid,digest(raw)]);
@@ -240,8 +242,8 @@ export async function handler(event){
  await ensureHistorySchema();
  const manual=await q('SELECT id,day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
  const marks=(await q("SELECT scope,threshold,observed,(reconstructed_at IS NOT NULL) AS reconstructed,(coalesce(reconstructed_at,reached_at) AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
- const versions=await q("SELECT title,body,'release' AS kind,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
- const history=[...manual,...marks,...versions].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
+ const todayISO=(await one("SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date::text AS day")).day;
+ const history=[...manual,...marks,...socialAnniversaries(todayISO)].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date());
  const md=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'});
  return respond(200,{history,today:manual.filter(x=>md.format(new Date(x.day+'T12:00:00Z'))===today)});
@@ -264,7 +266,7 @@ export async function handler(event){
  const visible="(e.owner=$1 OR (NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=e.owner) OR (b.target=$1 AND b.owner=e.owner)) AND (u.jailed_until IS NULL OR u.jailed_until<=now()) AND ((e.community IS NULL AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.receiver=e.owner) OR (f.receiver=$1 AND f.sender=e.owner)))) OR (e.community IS NOT NULL AND EXISTS(SELECT 1 FROM members m WHERE m.community=e.community AND m.user_id=$1) AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=e.community AND b.user_id=$1)))))";
  const selectEvent="SELECT e.*,u.first_name,u.last_name,EXISTS(SELECT 1 FROM event_guests g WHERE g.event=e.id AND g.user_id=$1) AS attending FROM social_events e JOIN users u ON u.id=e.owner WHERE "+visible;
  if(get&&!a)return respond(200,await q(selectEvent+' ORDER BY e.starts_at LIMIT 100',[uid]));
- if(!get&&d.action==='create'&&!a){const when=new Date(d.starts_at);if(!Number.isFinite(+when)||when<=new Date())fail('Escolha data futura');const cid=d.community?id(d.community):null;if(cid&&!await one('SELECT 1 FROM members m WHERE m.community=$1 AND m.user_id=$2 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=$1 AND b.user_id=$2)',[cid,uid]))fail('Apenas membros',403);const e=await one('INSERT INTO social_events(owner,community,title,description,location,starts_at,photo) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[uid,cid,str(d.title,150),str(d.description,2000),d.location?str(d.location,200):'',when,photo(d.photo,200000)]);return respond(200,e)}
+ if(!get&&d.action==='create'&&!a){await ensureHistorySchema();const when=new Date(d.starts_at);if(!Number.isFinite(+when)||when<=new Date())fail('Escolha data futura');const cid=d.community?id(d.community):null;if(cid&&!await one('SELECT 1 FROM members m WHERE m.community=$1 AND m.user_id=$2 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=$1 AND b.user_id=$2)',[cid,uid]))fail('Apenas membros',403);const e=await one('INSERT INTO social_events(owner,community,title,description,location,starts_at,photo) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[uid,cid,str(d.title,150),str(d.description,2000),d.location?str(d.location,200):'',when,photo(d.photo,200000)]);return respond(200,e)}
  const eid=id(a||d.id),e=await one(selectEvent+' AND e.id=$2',[uid,eid]);if(!e)fail('Evento indisponível',404);const own=self(e.owner),participating=own||e.attending;
  const filter=' FROM event_posts p JOIN users u ON u.id=p.author WHERE p.event=$1 AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$2 AND b.target=p.author) OR (b.target=$2 AND b.owner=p.author))';
  if(get){const n=participating?(await one('SELECT count(*)::int AS n'+filter,[eid,uid])).n:0;const pages=Math.max(1,Math.ceil(n/10)),page=Math.min(pages,Math.max(1,Math.floor(Number(event.queryStringParameters?.page)||1)));return respond(200,{...e,participating,pages,page,posts:participating?await q('SELECT p.id,p.author,p.body,p.edited_at,p.deleted_at,p.deleted_by_moderator,p.created_at,u.first_name,u.last_name,u.photo'+filter+' ORDER BY p.created_at,p.id LIMIT 10 OFFSET $3',[eid,uid,(page-1)*10]):[]})}
