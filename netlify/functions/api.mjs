@@ -2,7 +2,7 @@ import {makeGuard,control as musicControl,metric as musicMetric,commonArtists} f
 import {cacheReasons} from '../../lib/lastfm.mjs';
 import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
-import {historyMigration,milestoneEntry} from '../../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,milestoneEntry} from '../../lib/history.mjs';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
 import {token,digest,code,hash,verify,password} from '../../lib/security.mjs';
@@ -38,11 +38,13 @@ const musicGuard=makeGuard({tx});
 let historySchema;
 function ensureHistorySchema(){
  if(!historySchema)historySchema=tx(async run=>{
- if((await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)return;
+ const upgraded=async()=> (await run("SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='historical_milestones' AND column_name='reconstructed_at'")).length>0;
+ if(await upgraded())return;
  await run("SET LOCAL lock_timeout='4s'");
  await run("SELECT pg_advisory_xact_lock(91009)");
- if((await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)return;
- await run(historyMigration);
+ if(await upgraded())return;
+ if(!(await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)await run(historyMigration);
+ await run(historyReconstructionMigration);
  }).catch(e=>{historySchema=null;throw e});
  return historySchema;
 }
@@ -237,7 +239,7 @@ export async function handler(event){
  if(route==='heritage'&&get){
  await ensureHistorySchema();
  const manual=await q('SELECT id,day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
- const marks=(await q("SELECT scope,threshold,observed,(reached_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
+ const marks=(await q("SELECT scope,threshold,observed,(reconstructed_at IS NOT NULL) AS reconstructed,(coalesce(reconstructed_at,reached_at) AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
  const versions=await q("SELECT title,body,'release' AS kind,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
  const history=[...manual,...marks,...versions].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -352,7 +354,7 @@ export async function handler(event){
  await ensureHistorySchema();
  const cid=id(a);const c=await one('SELECT * FROM communities WHERE id=$1',[cid]);if(!c)fail('Comunidade não encontrada',404);const mod=self(c.owner);
  if(get){const member=!!await one('SELECT 1 FROM members WHERE community=$1 AND user_id=$2',[cid,uid]);const banned=!!await one('SELECT 1 FROM bans WHERE community=$1 AND user_id=$2',[cid,uid]);const pending=!!await one('SELECT 1 FROM community_requests WHERE community=$1 AND user_id=$2',[cid,uid]);const forum_visible=!banned&&(!c.forum_hidden||member);
- return respond(200,{...c,mod,member,banned,pending,forum_visible,history:forum_visible?(await q("SELECT scope,threshold,observed,(reached_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope='community' AND subject=$1 ORDER BY threshold",[cid])).map(milestoneEntry):[],sisters:await q('SELECT c.id,c.name,c.photo FROM community_sisters s JOIN communities c ON c.id=s.sister WHERE s.community=$1 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$2) ORDER BY c.name LIMIT 20',[cid,uid]),moderator:await one('SELECT id,first_name,last_name,photo FROM users WHERE id=$1',[c.owner]),bans:mod?await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM bans b JOIN users u ON u.id=b.user_id WHERE b.community=$1',[cid]):[],members:await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM members m JOIN users u ON u.id=m.user_id WHERE m.community=$1 ORDER BY m.joined_at',[cid]),requests:mod?await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM community_requests r JOIN users u ON u.id=r.user_id WHERE r.community=$1 ORDER BY r.created_at',[cid]):[],topics:forum_visible?await q('SELECT t.id,t.title,t.author,t.created_at,u.first_name,u.last_name,(SELECT count(*)::int FROM posts p WHERE p.topic=t.id AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$2 AND ub.target=p.author) OR (ub.target=$2 AND ub.owner=p.author))) AS count FROM topics t JOIN users u ON u.id=t.author WHERE t.community=$1 AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$2 AND ub.target=t.author) OR (ub.target=$2 AND ub.owner=t.author)) ORDER BY t.created_at DESC LIMIT 200',[cid,uid]):[]})}
+ return respond(200,{...c,mod,member,banned,pending,forum_visible,history:forum_visible?(await q("SELECT scope,threshold,observed,(reconstructed_at IS NOT NULL) AS reconstructed,(coalesce(reconstructed_at,reached_at) AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope='community' AND subject=$1 ORDER BY threshold",[cid])).map(milestoneEntry):[],sisters:await q('SELECT c.id,c.name,c.photo FROM community_sisters s JOIN communities c ON c.id=s.sister WHERE s.community=$1 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$2) ORDER BY c.name LIMIT 20',[cid,uid]),moderator:await one('SELECT id,first_name,last_name,photo FROM users WHERE id=$1',[c.owner]),bans:mod?await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM bans b JOIN users u ON u.id=b.user_id WHERE b.community=$1',[cid]):[],members:await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM members m JOIN users u ON u.id=m.user_id WHERE m.community=$1 ORDER BY m.joined_at',[cid]),requests:mod?await q('SELECT u.id,u.first_name,u.last_name,u.photo FROM community_requests r JOIN users u ON u.id=r.user_id WHERE r.community=$1 ORDER BY r.created_at',[cid]):[],topics:forum_visible?await q('SELECT t.id,t.title,t.author,t.created_at,u.first_name,u.last_name,(SELECT count(*)::int FROM posts p WHERE p.topic=t.id AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$2 AND ub.target=p.author) OR (ub.target=$2 AND ub.owner=p.author))) AS count FROM topics t JOIN users u ON u.id=t.author WHERE t.community=$1 AND NOT EXISTS(SELECT 1 FROM user_blocks ub WHERE (ub.owner=$2 AND ub.target=t.author) OR (ub.target=$2 AND ub.owner=t.author)) ORDER BY t.created_at DESC LIMIT 200',[cid,uid]):[]})}
  const result=await tx(async run=>{
  const [locked]=await run('SELECT * FROM communities WHERE id=$1 FOR UPDATE',[cid]);if(!locked)fail('Comunidade não encontrada',404);const isMod=self(locked.owner);
  const member=(await run('SELECT 1 FROM members WHERE community=$1 AND user_id=$2',[cid,uid])).length>0;

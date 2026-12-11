@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historyMigration,milestoneEntry,milestoneTitle} from '../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,milestoneEntry,milestoneTitle} from '../lib/history.mjs';
 test('seven members precede ten and historical markers are unique',()=>{assert.match(historyMigration,/ARRAY\[7,10,25/);assert.match(historyMigration,/PRIMARY KEY\(scope,subject,threshold\)/);assert.match(historyMigration,/ON CONFLICT DO NOTHING/);assert.equal(milestoneTitle('members',7),'OurPlace alcança 7 membros')});
 test('backfilled dates are not represented as exact historical dates',()=>{const e=milestoneEntry({scope:'members',threshold:7,day:'2026-12-10',observed:true});assert.equal(e.observed,true);assert.match(e.body,/data original não está disponível/)});
+
+test('reconstruction uses surviving records at observation, preserves original date and ignores future milestones',()=>{const s=historyReconstructionMigration;assert.match(s,/SET reconstructed_at=c.candidate/);assert.doesNotMatch(s,/SET reached_at/);assert.match(s,/h.observed AND h.reconstructed_at IS NULL/);for(const col of ['created_at','accepted_at','joined_at'])assert.ok(s.includes(col+'<=h.reached_at'));assert.match(s,/GROUP BY least\(f.sender,f.receiver\),greatest\(f.sender,f.receiver\)/);assert.match(s,/OFFSET \(h.threshold-1\) LIMIT 1/);assert.match(s,/c.candidate IS NOT NULL/)});
+test('reconstructed, observed and automatic milestones have distinct provenance',()=>{const row={scope:'members',threshold:7,day:'2026-12-09',observed:true};const e=milestoneEntry({...row,reconstructed:true});assert.equal(e.reconstructed,true);assert.match(e.body,/Data reconstruída/);assert.equal(milestoneEntry(row).reconstructed,false);assert.match(milestoneEntry({...row,observed:false}).body,/automaticamente/)});
