@@ -1,5 +1,5 @@
-import {historyPhrase} from './history-phrases.js?v=0.10.20';
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.20';
+import {historyPhrase} from './history-phrases.js?v=0.10.21';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.21';
 import {readLastfmReturn} from './integration-return.js';
 import {slogans,receptions,pickGreeting,personalize} from './greetings.js';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
@@ -49,7 +49,7 @@ const scrapNotice=n=>Number(n)>0?'<span class="scrap-new">'+Number(n)+' '+(Numbe
 const scrapsLink=(p,label)=>link('scraps',p.id,label)+(same(p.id)?'<span class="profile-scrap-badge">'+scrapNotice(me?.unread_scraps)+'</span>':'');
 function updateBadges(){const inbox=document.querySelector('#inbox-badge'),scraps=document.querySelector('#scraps-badge');if(inbox)inbox.innerHTML=badge(me?.unread_requests);if(scraps)scraps.innerHTML=badge(me?.unread_scraps)}
 
-const birthdayList=rows=>rows.length?'<div class="birthday-list">'+rows.map(u=>{const date=String(u.birthday_date||'');const label=u.days_until===0?'Hoje!':u.days_until===1?'Amanhã':date.slice(8,10)+'/'+date.slice(5,7);return '<a class="birthday-row" href="#profile/'+esc(u.id)+'">'+avatar(u)+'<span class="birthday-person">'+esc(name(u))+'</span><span class="birthday-date'+(u.days_until===0?' birthday-today':'')+'">'+esc(label)+'</span></a>'}).join('')+'</div>':'<p class="muted">Nenhum aniversário de amigos nos próximos 30 dias.</p>';
+const birthdayList=rows=>rows.length?'<div class="birthday-list">'+rows.map(u=>{const date=String(u.birthday_date||'');const label=u.days_until===0?'Hoje!':u.days_until===1?'Amanhã':date.slice(8,10)+'/'+date.slice(5,7);return '<a class="birthday-row" href="#profile/'+esc(u.id)+'">'+avatar(u)+'<span class="birthday-person">'+esc(name(u))+(String(u.id)===String(me.id)?' (você)':'')+'</span><span class="birthday-date'+(u.days_until===0?' birthday-today':'')+'">'+esc(label)+'</span></a>'}).join('')+'</div>':'<p class="muted">Nenhum aniversário seu ou de amigos hoje ou nos próximos 30 dias.</p>';
 const tiles=(list,kind='profile',all=false)=>'<div class="tiles'+(kind==='community'?' community-tiles':'')+(all?' tiles-all':'')+'">'+list.slice(0,all?list.length:9).map(u=>'<a href="#'+kind+'/'+esc(u.id)+'">'+avatar(u)+'<span title="'+esc(u.name||name(u))+'">'+esc(u.name||name(u))+'</span></a>').join('')+'</div>'+(!list.length?'<p class="muted">Ainda não há ninguém por aqui.</p>':'');
 function linkedText(value){const text=String(value??'');return text.split(/(https?:\/\/[^\s<>"']+)/gi).map(part=>/^https?:\/\//i.test(part)?'<a href="'+esc(part)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(part)+'</a>':esc(part)).join('')}
 const attachmentView=(u,kind)=>u.has_attachment&&['scraps','posts'].includes(kind)&&/^\d+$/.test(String(u.id))?'<button type="button" class="photo-open message-photo" aria-label="Ampliar imagem"><img loading="lazy" alt="Imagem anexada" src="/api/attachment/'+kind+'/'+esc(u.id)+'"></button>':'';
