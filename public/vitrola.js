@@ -46,10 +46,13 @@ export function neighborhoodRow(r,result,loading=false){
 export const tuningPhrases=['Sintonizando as Vitrolas...','Preparando a trilha sonora da vizinhança...','Colocando os discos para girar...','Descobrindo o que anda tocando...','Ajustando as agulhas...'];
 export function tuningPhrase(random=Math.random){return tuningPhrases[Math.min(tuningPhrases.length-1,Math.max(0,Math.floor(random()*tuningPhrases.length)))]}
 export function mountHomeMusic(root,api){
- let stopped=false,sequence=0,scope='all',rows=[],ready=false,visible=false,attempted=false,busy=false,timer,observer,results=new Map(),cooldownUntil=0,waitStarted=0;
+ let stopped=false,sequence=0,scope='all',rows=[],directory=[],ready=false,visible=false,attempted=false,busy=false,timer,observer,results=new Map(),cooldownUntil=0,waitStarted=0;
  const links=root.querySelector('#music-home-links'),status=root.querySelector('#music-home-status'),tabs=[...root.querySelectorAll('[data-scope]')],active=()=>!stopped&&root.isConnected;
  const phrase=tuningPhrase();
- function render(){if(!active())return;links.innerHTML=rows.length?'<ul class="music-list neighborhood-list">'+rows.map(r=>neighborhoodRow(r,results.get(String(r.id)),busy)).join('')+'</ul>':'<p class="muted">Nenhuma Vitrola disponível neste filtro.</p>'}
+ function filtered(){return directory.filter(r=>scope==='all'||r.friend===true)}
+ function matches(r,x){return !!r?.shared&&!!r.revision&&r.revision===x?.revision}
+ function reconcile(){const allowed=new Map(directory.map(r=>[String(r.id),r]));for(const [key,x] of results)if(!matches(allowed.get(key),x))results.delete(key)}
+ function render(){if(!active()||!ready)return;rows=filtered();links.innerHTML=rows.length?'<ul class="music-list neighborhood-list">'+rows.map(r=>neighborhoodRow(r,matches(r,results.get(String(r.id)))?results.get(String(r.id)):undefined,busy)).join('')+'</ul>':'<p class="muted">Nenhuma Vitrola disponível neste filtro.</p>'}
  function show(message='',loading=false){if(!active())return;if(status.textContent!==message)status.textContent=message;root.classList?.toggle('neighborhood-tuning',loading)}
  function cancel(){clearTimeout(timer);timer=undefined;waitStarted=0}
  function canWait(){return active()&&ready&&visible&&!document.hidden&&!attempted&&rows.some(r=>r.shared)}
@@ -64,20 +67,21 @@ export function mountHomeMusic(root,api){
  timer=setTimeout(()=>{timer=undefined;if(!canWait()){cancel();show();return}load()},delay);
  }
  async function load(){
- if(!canWait())return;attempted=true;busy=true;const seq=sequence,selected=scope;show(phrase,true);render();
- try{const data=await api('musicHome',{scope:selected,mode:'recent-visible-v1'});if(!active())return;if(!data.enabled){root.hidden=true;return}if(seq!==sequence)return;for(const x of data.items||[])results.set(String(x.id),x);show(data.partial?'Algumas Vitrolas não puderam ser consultadas.':'')}
- catch(e){if(active()&&seq===sequence)show(e.status===429?'Intervalo de segurança entre consultas.':'Músicas temporariamente indisponíveis.')}
+ if(!canWait())return;attempted=true;busy=true;const selected=scope;show(phrase,true);render();
+ try{const data=await api('musicHome',{scope:selected,mode:'recent-visible-v1'});if(!active())return;if(!data.enabled){directory=[];results.clear();root.hidden=true;return}for(const x of data.items||[])if(matches(directory.find(r=>String(r.id)===String(x.id)),x))results.set(String(x.id),x);if(ready)show(data.partial?'Algumas Vitrolas não puderam ser consultadas.':'')}
+ catch(e){if(active()&&ready)show(e.status===429?'Intervalo de segurança entre consultas.':'Músicas temporariamente indisponíveis.')}
  finally{busy=false;if(active()){root.classList?.remove('neighborhood-tuning');render()}}
  }
  async function list(){
  const seq=++sequence;ready=false;cancel();rows=[];show();links.textContent='Carregando Vitrolas…';
- try{const data=await api('musicHome?scope='+enc(scope));if(!active()||seq!==sequence)return;if(!data.enabled){root.hidden=true;return}
- rows=data.vitrolas||[];const allowed=new Set(rows.filter(r=>r.shared).map(r=>String(r.id)));for(const key of results.keys())if(!allowed.has(key))results.delete(key);
+ try{const data=await api('musicHome?scope=all');if(!active()||seq!==sequence)return;if(!data.enabled){directory=[];results.clear();root.hidden=true;return}
+ directory=data.vitrolas||[];reconcile();rows=filtered();
  cooldownUntil=Date.now()+Math.max(0,Math.min(60,Number(data.cooldownSeconds)||0))*1000;ready=true;render();
- if(!rows.some(r=>r.shared)&&rows.length)show('Nenhuma Vitrola autorizou faixas recentes neste filtro.');
+ if(busy)show(phrase,true);
+ else if(!rows.some(r=>r.shared)&&rows.length)show('Nenhuma Vitrola autorizou faixas recentes neste filtro.');
  else if(typeof IntersectionObserver!=='function')show('Prévia automática indisponível neste navegador.');
  schedule();
- }catch{if(active()&&seq===sequence){results.clear();links.textContent='Não foi possível carregar as Vitrolas.';show()}}
+ }catch{if(active()&&seq===sequence){directory=[];results.clear();links.textContent='Não foi possível carregar as Vitrolas.';show()}}
  }
  function change(e){const next=e.currentTarget.dataset.scope;if(next===scope)return;scope=next;for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.scope===scope));list()}
  const onVisibility=()=>schedule();

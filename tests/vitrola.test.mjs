@@ -88,7 +88,7 @@ test('lazy music waits for continuous visibility and only queries once',async()=
  const show=ratio=>observer([{isIntersecting:ratio>0,intersectionRatio:ratio}]);
  let dispose;
  try{
- dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;assert.equal(data.mode,'recent-visible-v1');return {enabled:true,items:[]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:0}});
+ dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;assert.equal(data.mode,'recent-visible-v1');return {enabled:true,items:[]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true,revision:'r1'}],cooldownSeconds:0}});
  await flush();assert.equal(posts,0);assert.equal(timers.size,0);
  show(.5);assert.equal(timers.size,1);const firstTimer=[...timers.keys()][0];show(.2);assert.equal([...timers.keys()][0],firstTimer);assert.ok(tuningPhrases.includes(status.textContent));show(0);assert.equal(status.textContent,'');await tick();assert.equal(posts,0);
  show(.5);document.hidden=true;listeners.get('visibilitychange')();await tick();assert.equal(posts,0);
@@ -106,5 +106,26 @@ test('cooldown does not permanently suppress the first visible round',async()=>{
  globalThis.document={hidden:false,addEventListener(){},removeEventListener(){}};
  globalThis.IntersectionObserver=class{constructor(fn){observe=fn}observe(){}disconnect(){}};
  globalThis.setTimeout=(fn,ms)=>{run=fn;delay=ms;return 1};globalThis.clearTimeout=()=>{run=null};
- let dispose;try{dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;return {enabled:true,items:[{id:1,track:{artist:'A',name:'B',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'}]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:30}});await Promise.resolve();await Promise.resolve();observe([{isIntersecting:true,intersectionRatio:.1}]);assert.ok(delay>2000);assert.match(status.textContent,/intervalo de segurança/);assert.equal(posts,0);run();await Promise.resolve();await Promise.resolve();assert.equal(posts,1);assert.match(links.innerHTML,/A — B/);assert.equal(status.textContent,'')}finally{dispose?.();Object.assign(globalThis,saved)}
+ let dispose;try{dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;return {enabled:true,items:[{id:1,revision:'r1',track:{artist:'A',name:'B',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'}]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true,revision:'r1'}],cooldownSeconds:30}});await Promise.resolve();await Promise.resolve();observe([{isIntersecting:true,intersectionRatio:.1}]);assert.ok(delay>2000);assert.match(status.textContent,/intervalo de segurança/);assert.equal(posts,0);run();await Promise.resolve();await Promise.resolve();assert.equal(posts,1);assert.match(links.innerHTML,/A — B/);assert.equal(status.textContent,'')}finally{dispose?.();Object.assign(globalThis,saved)}
+});
+
+test('filters retain authorized tracks and discard revoked or replaced links without another POST',async()=>{
+ const saved={document:globalThis.document,IntersectionObserver:globalThis.IntersectionObserver,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
+ let observe,run,posts=0,gets=0,revision='r2',shared=true,resolveMusic;
+ const el=scope=>({innerHTML:'',textContent:'',dataset:{scope},addEventListener(k,fn){this[k]=fn},removeEventListener(){},setAttribute(){}});
+ const links=el(),status=el(),tabs=[el('all'),el('friends')],root={isConnected:true,querySelector(s){return s==='#music-home-links'?links:status},querySelectorAll(){return tabs}};
+ globalThis.document={hidden:false,addEventListener(){},removeEventListener(){}};
+ globalThis.IntersectionObserver=class{constructor(fn){observe=fn}observe(){}disconnect(){}};
+ globalThis.setTimeout=(fn)=>{run=fn;return 1};globalThis.clearTimeout=()=>{run=null};
+ const flush=async()=>{for(let i=0;i<5;i++)await Promise.resolve()};
+ const change=async n=>{tabs[n].click({currentTarget:tabs[n]});await flush()};
+ let dispose;try{
+ dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;return new Promise(resolve=>{resolveMusic=resolve})}gets++;assert.equal(route,'musicHome?scope=all');return {enabled:true,vitrolas:[{id:1,name:'Friend',friend:true,shared:true,revision:'r1'},{id:2,name:'Neighbor',friend:false,shared,revision}],cooldownSeconds:0}});
+ await flush();observe([{isIntersecting:true,intersectionRatio:.5}]);run();await flush();assert.equal(posts,1);
+ await change(1);resolveMusic({enabled:true,items:[{id:1,revision:'r1',track:{artist:'A',name:'First',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'},{id:2,revision:'r2',track:{artist:'B',name:'Second',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'}]});await flush();
+ assert.match(links.innerHTML,/A — First/);assert.doesNotMatch(links.innerHTML,/B — Second/);
+ await change(0);assert.match(links.innerHTML,/B — Second/);await change(1);await change(0);assert.match(links.innerHTML,/B — Second/);
+ revision='new';await change(1);await change(0);assert.doesNotMatch(links.innerHTML,/B — Second/);assert.match(links.innerHTML,/A — First/);
+ shared=false;await change(1);await change(0);assert.doesNotMatch(links.innerHTML,/B — Second/);assert.equal(posts,1);assert.ok(gets>1);
+ }finally{dispose?.();Object.assign(globalThis,saved)}
 });
