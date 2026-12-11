@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {quotas,quotaReading,quotaState} from '../lib/quota.mjs';
+import {quotaPanel} from '../public/admin-overview.js';
+const now=new Date('2026-12-11T12:00:00Z');
+test('reads confirmed limits, rejects missing or expired values',()=>{assert.equal(quotaReading({id:'netlify_credits',used:'225',limit:'300',reset_at:'2027-01-01T00:00:00Z'},now).used,225);assert.throws(()=>quotaReading({id:'netlify_credits',used:'',limit:300},now));assert.throws(()=>quotaReading({id:'brevo_email',used:0,limit:300,reset_at:'2026-12-10T00:00:00Z'},now));assert.equal(quotaReading({id:'neon_storage',used:.01,limit:1},now).reset_at,null)});
+test('unknown and stale are never classified as safe',()=>{assert.equal(quotaState(null,now).state,'unknown');const r={used:225,quota_limit:300,observed_at:now,reset_at:'2027-01-01T00:00:00Z'};assert.equal(quotaState(r,now).state,'warn');assert.equal(quotaState({...r,used:300},now).state,'critical');assert.equal(quotaState({...r,reset_at:now},now).state,'stale');assert.equal(quotaState({...r,observed_at:'2026-12-09T12:00:00Z'},now).percent,null)});
+test('reference only has no fake progress and readings expose margin',()=>{const rows=quotas.map(q=>({...q,reading:null,state:'unknown',percent:null}));let html=quotaPanel(rows,{});assert.doesNotMatch(html,/<progress/);assert.match(html,/Não informado/);rows[0]={...rows[0],reading:{used:225,quota_limit:300,observed_at:now,reset_at:'2027-01-01T00:00:00Z'},state:'warn',percent:75};html=quotaPanel(rows,{});assert.match(html,/value="75"/);assert.match(html,/Margem: 75 créditos/);assert.doesNotMatch(html,/style=/)});

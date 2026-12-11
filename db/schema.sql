@@ -411,3 +411,5 @@ CREATE TABLE IF NOT EXISTS early_members_history_schema (singleton boolean PRIMA
 INSERT INTO early_members_history_schema(singleton) VALUES(true) ON CONFLICT DO NOTHING;
 
 ALTER TABLE integrations ADD COLUMN IF NOT EXISTS recent_home_consent_at timestamptz;
+
+CREATE TABLE IF NOT EXISTS admin_quota_readings (id text PRIMARY KEY, used double precision NOT NULL CHECK(used>=0), quota_limit double precision NOT NULL CHECK(quota_limit>0), reset_at timestamptz, observed_at timestamptz NOT NULL DEFAULT now());
