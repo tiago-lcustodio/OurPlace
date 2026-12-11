@@ -80,7 +80,7 @@ test('lazy music waits for continuous visibility and only queries once',async()=
  const links=el(),status=el(),heading=el(),tabs=[{...el(),dataset:{scope:'all'}},{...el(),dataset:{scope:'friends'}}];
  const root={isConnected:true,querySelector(s){return {'#music-home-links':links,'#music-home-status':status,'.neighborhood-title':heading}[s]},querySelectorAll(){return tabs}};
  globalThis.document={hidden:false,addEventListener(k,fn){listeners.set(k,fn)},removeEventListener(k){listeners.delete(k)}};
- globalThis.IntersectionObserver=class{constructor(fn){observer=fn}observe(){}disconnect(){}};
+ globalThis.IntersectionObserver=class{constructor(fn){observer=fn}observe(target){assert.equal(target,root)}disconnect(){}};
  globalThis.setTimeout=(fn,ms)=>{assert.equal(ms,2000);timers.set(++next,fn);return next};
  globalThis.clearTimeout=id=>timers.delete(id);
  const flush=async()=>{await Promise.resolve();await Promise.resolve()};
@@ -90,7 +90,7 @@ test('lazy music waits for continuous visibility and only queries once',async()=
  try{
  dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;assert.equal(data.mode,'recent-visible-v1');return {enabled:true,items:[]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:0}});
  await flush();assert.equal(posts,0);assert.equal(timers.size,0);
- show(.5);assert.equal(timers.size,1);assert.ok(tuningPhrases.includes(status.textContent));show(0);assert.equal(status.textContent,'');await tick();assert.equal(posts,0);
+ show(.5);assert.equal(timers.size,1);const firstTimer=[...timers.keys()][0];show(.2);assert.equal([...timers.keys()][0],firstTimer);assert.ok(tuningPhrases.includes(status.textContent));show(0);assert.equal(status.textContent,'');await tick();assert.equal(posts,0);
  show(.5);document.hidden=true;listeners.get('visibilitychange')();await tick();assert.equal(posts,0);
  document.hidden=false;listeners.get('visibilitychange')();await tick();assert.equal(posts,1);assert.equal(status.textContent,'');
  show(0);show(1);await tick();assert.equal(posts,1);
@@ -99,3 +99,12 @@ test('lazy music waits for continuous visibility and only queries once',async()=
 });
 
 test('all five tuning messages are selectable',()=>{assert.equal(new Set(tuningPhrases).size,5);for(let i=0;i<5;i++)assert.equal(tuningPhrase(()=> (i+.5)/5),tuningPhrases[i]);});
+
+test('cooldown does not permanently suppress the first visible round',async()=>{
+ const saved={document:globalThis.document,IntersectionObserver:globalThis.IntersectionObserver,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
+ let observe,run,delay,posts=0;const links={innerHTML:'',textContent:''},status={textContent:''};const root={isConnected:true,querySelector(s){return s==='#music-home-links'?links:status},querySelectorAll(){return []}};
+ globalThis.document={hidden:false,addEventListener(){},removeEventListener(){}};
+ globalThis.IntersectionObserver=class{constructor(fn){observe=fn}observe(){}disconnect(){}};
+ globalThis.setTimeout=(fn,ms)=>{run=fn;delay=ms;return 1};globalThis.clearTimeout=()=>{run=null};
+ let dispose;try{dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;return {enabled:true,items:[{id:1,track:{artist:'A',name:'B',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'}]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:30}});await Promise.resolve();await Promise.resolve();observe([{isIntersecting:true,intersectionRatio:.1}]);assert.ok(delay>2000);assert.match(status.textContent,/intervalo de segurança/);assert.equal(posts,0);run();await Promise.resolve();await Promise.resolve();assert.equal(posts,1);assert.match(links.innerHTML,/A — B/);assert.equal(status.textContent,'')}finally{dispose?.();Object.assign(globalThis,saved)}
+});

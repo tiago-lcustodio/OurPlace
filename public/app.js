@@ -1,5 +1,5 @@
-import {historyPhrase} from './history-phrases.js?v=0.10.17';
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.17';
+import {historyPhrase} from './history-phrases.js?v=0.10.18';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.18';
 import {readLastfmReturn} from './integration-return.js';
 import {slogans,receptions,pickGreeting,personalize} from './greetings.js';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
