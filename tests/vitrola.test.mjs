@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
-import {musicShell,musicPeriods,homeMusicShell,weeklyCard,weeklyCarousel,weeklyButtonState,mountHomeMusic} from '../public/vitrola.js';
+import {musicShell,musicPeriods,homeMusicShell,neighborhoodRow,neighborhoodTrackLabel,mountHomeMusic} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
 test('cache never exceeds freshness or local ceiling',()=>{
@@ -70,12 +70,5 @@ test('heuristic is opt-in and never overrides explicit freshness or restrictions
  assert.equal(cacheDecision(h({}),21600,now,{...on,heuristicTarget:1800}).ttl,1800);
 });
 
-test('weekly home exposes a manual reveal and local directory',()=>{const html=homeMusicShell();assert.match(html,/Vitrolas da semana/);assert.match(html,/Vitrolas disponíveis/);assert.match(html,/Revelar o que estão ouvindo/);assert.match(html,/id="music-reveal" disabled/)});
-
-test('weekly cards reuse vinyl rows and show only authorized playcounts',()=>{const html=weeklyCard({id:'1',name:'<script>',artists:[{name:'A',plays:1},{name:'B',plays:24},{name:'C'}],fetchedAt:'2026-12-10T12:00:00Z'});assert.match(html,/Mais ouvidos na semana/);assert.match(html,/music-row/);assert.match(html,/1 reprodução</);assert.match(html,/24 reproduções/);assert.doesNotMatch(html,/0 reproduções/);assert.doesNotMatch(html,/<script>/)});
-
-test('weekly home describes the single five-artist format',()=>{assert.match(homeMusicShell(),/Até cinco artistas por pessoa nos últimos sete dias, com número de reproduções/)});
-
-test('weekly carousel keeps multiple rankings in one keyboard-accessible region',()=>{const rows=['A','B','C'].map((name,i)=>({id:String(i+1),name,artists:[{name:'Artist',plays:4}],fetchedAt:'2026-12-10T12:00:00Z'}));const html=weeklyCarousel(rows);assert.match(html,/class="weekly-carousel" role="region"/);assert.match(html,/tabindex="0"/);assert.equal((html.match(/class="weekly-card"/g)||[]).length,3);assert.match(html,/Deslize para o lado/)});
-
-test('weekly reveal button distinguishes loading, empty, failure, cooldown and ready',()=>{assert.equal(weeklyButtonState({loading:true}).disabled,true);assert.equal(weeklyButtonState({available:0}).label,'Nenhuma Vitrola autorizada');assert.equal(weeklyButtonState({failed:true}).disabled,false);assert.equal(weeklyButtonState({available:1,cooldownUntil:61000,now:23000}).label,'Nova consulta em 38 s');assert.equal(weeklyButtonState({available:1,cooldownUntil:61000,now:61000}).disabled,false)});
+test('compact home removes manual ranking controls',()=>{const html=homeMusicShell();assert.match(html,/Vitrolas da vizinhança/);assert.doesNotMatch(html,/Revelar|Top 5|<select/);assert.match(html,/data-scope="friends"/)});
+test('recent row escapes data and distinguishes snapshot',()=>{const html=neighborhoodRow({id:1,name:'<script>',shared:true},{track:{artist:'A',name:'<song>',nowPlaying:true},fetchedAt:'2026-12-10T12:00:00Z'});assert.match(html,/Em reprodução na consulta/);assert.match(html,/&lt;song&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(neighborhoodTrackLabel(null),/Sem faixa recente/);assert.equal(neighborhoodTrackLabel({playedAt:1000},null,1060000),'Ouviu há 1 min')});

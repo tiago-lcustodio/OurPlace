@@ -409,3 +409,5 @@ WHERE t<=(SELECT count(*) FROM users)
 ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS early_members_history_schema (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton));
 INSERT INTO early_members_history_schema(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS recent_home_consent_at timestamptz;

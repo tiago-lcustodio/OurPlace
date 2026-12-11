@@ -50,3 +50,6 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 
 /* v0.10.14 — editorial captions, distinct from historical provenance */
 .timeline-content .timeline-phrase{font-size:14px;font-style:italic;color:#425f7c;margin:2px 0;line-height:1.5}.timeline-content .timeline-detail{font-size:13px;color:#586e86;margin:1px 0;line-height:1.5}
+
+/* Compact neighborhood music panel */
+.neighborhood-title{margin-bottom:8px}.neighborhood-title h3{margin:0 0 3px}.neighborhood-title p{margin:0}.neighborhood-tabs{display:flex;gap:6px;margin:10px 0}.neighborhood-tabs button{padding:5px 12px;font-size:12px;background:#fff}.neighborhood-tabs button[aria-pressed=true]{background:#e8f1ff;border-color:#9bb8d6;font-weight:650}.neighborhood-list{margin:0}.neighborhood-row{padding:7px 0;align-items:center}.neighborhood-row .vinyl{width:36px;height:36px;flex-basis:36px}.neighborhood-row>div{min-width:0}.neighborhood-row small{display:block}.neighborhood-row span:not(.vinyl){overflow-wrap:anywhere}.neighborhood-foot{margin:7px 0 0;font-size:12px}#music-home-status:empty{display:none}#music-home-status{margin:5px 0}
