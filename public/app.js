@@ -1,4 +1,4 @@
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.12';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.13';
 import {readLastfmReturn} from './integration-return.js';
 import {slogans,receptions,pickGreeting,personalize} from './greetings.js';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');

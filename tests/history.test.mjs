@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historyMigration,historyReconstructionMigration,socialHistoryMigration,socialAnniversaries,milestoneEntry,milestoneTitle} from '../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,socialHistoryMigration,earlyMembersHistoryMigration,socialAnniversaries,milestoneEntry,milestoneTitle} from '../lib/history.mjs';
 test('seven members precede ten and historical markers are unique',()=>{assert.match(historyMigration,/ARRAY\[7,10,25/);assert.match(historyMigration,/PRIMARY KEY\(scope,subject,threshold\)/);assert.match(historyMigration,/ON CONFLICT DO NOTHING/);assert.equal(milestoneTitle('members',7),'OurPlace alcança 7 membros')});
 test('backfilled dates are not represented as exact historical dates',()=>{const e=milestoneEntry({scope:'members',threshold:7,day:'2026-12-10',observed:true});assert.equal(e.observed,true);assert.match(e.body,/data original não está disponível/)});
 
@@ -9,3 +9,5 @@ test('reconstructed, observed and automatic milestones have distinct provenance'
 
 test('social history thresholds, anonymity and date sources',()=>{assert.match(socialHistoryMigration,/ARRAY\[1,5,10,20,50,100\]/);assert.match(socialHistoryMigration,/ARRAY\[1,5,10,25,50\]/);assert.match(socialHistoryMigration,/i.linked_at<=h.reached_at/);assert.match(socialHistoryMigration,/e.created_at<=h.reached_at/);assert.match(socialHistoryMigration,/ON CONFLICT DO NOTHING/);assert.equal(milestoneTitle('vitrolas',1),'A primeira Vitrola do OurPlace');assert.equal(milestoneTitle('events',1),'O primeiro evento do OurPlace')});
 test('annual anniversary is not shown early or duplicated',()=>{assert.equal(socialAnniversaries('2027-12-05').length,0);assert.equal(socialAnniversaries('2027-12-06')[0].day,'2027-12-06');assert.equal(socialAnniversaries('2028-12-06').length,2)});
+
+test('early member milestones preserve all previous thresholds and reconstruct from surviving registrations',()=>{assert.match(earlyMembersHistoryMigration,/ARRAY\[2,5,7,10,25,50,100,250,500,1000\]/);assert.match(earlyMembersHistoryMigration,/unnest\(ARRAY\[2,5\]\)/);assert.match(earlyMembersHistoryMigration,/ORDER BY u.created_at,u.id OFFSET \(t-1\) LIMIT 1/);assert.match(earlyMembersHistoryMigration,/ON CONFLICT DO NOTHING/);assert.equal(milestoneTitle('members',2),'OurPlace alcança 2 membros');assert.equal(milestoneTitle('members',5),'OurPlace alcança 5 membros')});

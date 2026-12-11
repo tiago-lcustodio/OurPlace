@@ -2,7 +2,7 @@ import {makeGuard,control as musicControl,metric as musicMetric,commonArtists} f
 import {cacheReasons} from '../../lib/lastfm.mjs';
 import {configured as lastfmConfigured,authorization as lastfmAuthorization,identify as lastfmIdentify,musicSection,periods,chartKinds,canView as integrationVisible,validCallback} from '../../lib/lastfm.mjs';
 import pg from 'pg';
-import {historyMigration,historyReconstructionMigration,socialHistoryMigration,socialAnniversaries,milestoneEntry} from '../../lib/history.mjs';
+import {historyMigration,historyReconstructionMigration,socialHistoryMigration,earlyMembersHistoryMigration,socialAnniversaries,milestoneEntry} from '../../lib/history.mjs';
 import {release,releases,editorialAlias,historicalVersion} from '../../lib/release.mjs';
 import nodemailer from 'nodemailer';
 import {token,digest,code,hash,verify,password} from '../../lib/security.mjs';
@@ -38,14 +38,17 @@ const musicGuard=makeGuard({tx});
 let historySchema;
 function ensureHistorySchema(){
  if(!historySchema)historySchema=tx(async run=>{
- const upgraded=async()=>!!(await run("SELECT to_regclass('social_history_schema') AS t"))[0]?.t;
+ const upgraded=async()=>!!(await run("SELECT to_regclass('early_members_history_schema') AS t"))[0]?.t;
  if(await upgraded())return;
  await run("SET LOCAL lock_timeout='4s'");
  await run("SELECT pg_advisory_xact_lock(91009)");
  if(await upgraded())return;
- if(!(await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)await run(historyMigration);
- await run(historyReconstructionMigration);
- await run(socialHistoryMigration);
+ if(!(await run("SELECT to_regclass('social_history_schema') AS t"))[0]?.t){
+  if(!(await run("SELECT to_regclass('historical_milestones') AS t"))[0]?.t)await run(historyMigration);
+  await run(historyReconstructionMigration);
+  await run(socialHistoryMigration);
+ }
+ await run(earlyMembersHistoryMigration);
  }).catch(e=>{historySchema=null;throw e});
  return historySchema;
 }
