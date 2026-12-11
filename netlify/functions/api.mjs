@@ -238,7 +238,7 @@ export async function handler(event){
  await ensureHistorySchema();
  const manual=await q('SELECT day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
  const marks=(await q("SELECT scope,threshold,observed,(reached_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
- const versions=await q("SELECT ('OurPlace v'||version||' — '||title) AS title,body,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
+ const versions=await q("SELECT title,body,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
  const history=[...manual,...marks,...versions].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date());
  const md=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'});
@@ -246,6 +246,7 @@ export async function handler(event){
  }
  if(route==='trajectory'&&get){
  const events=await q(`SELECT 'ingress' AS kind,created_at AS happened,NULL::bigint AS target,NULL::text AS title FROM users WHERE id=$1
+ UNION ALL SELECT 'anniversary',created_at+interval '1 year',NULL::bigint,NULL::text FROM users WHERE id=$1 AND created_at+interval '1 year'<=now()
  UNION ALL SELECT 'friend',f.accepted_at,u.id,concat_ws(' ',u.first_name,u.last_name) FROM friendships f JOIN users u ON u.id=CASE WHEN f.sender=$1 THEN f.receiver ELSE f.sender END WHERE f.accepted AND f.accepted_at IS NOT NULL AND (f.sender=$1 OR f.receiver=$1) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))
  UNION ALL SELECT 'created',c.created_at,c.id,c.name FROM communities c WHERE c.owner=$1
  UNION ALL SELECT 'joined',m.joined_at,c.id,c.name FROM members m JOIN communities c ON c.id=m.community WHERE m.user_id=$1 AND c.owner<>$1 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1)
@@ -278,7 +279,7 @@ export async function handler(event){
  const [featured,birthdays,activity,community_news,newcomers,suggestions]=await Promise.all([
  q('SELECT c.id,c.name,c.photo,count(m.user_id)::int AS members FROM communities c LEFT JOIN members m ON m.community=c.id WHERE NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1) GROUP BY c.id ORDER BY count(m.user_id) DESC,c.id DESC LIMIT 6',[uid]),
  q(`SELECT u.id,u.first_name,u.last_name,u.photo FROM users u WHERE u.id<>$1 AND (u.jailed_until IS NULL OR u.jailed_until<=now()) AND lower(trim(u.profile->>'birthday'))=lower($2) AND EXISTS(SELECT 1 FROM friendships f WHERE f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id))) ORDER BY u.first_name LIMIT 9`,[uid,birthday]),
- q(`WITH friends AS (SELECT u.id,u.first_name,u.last_name,u.photo FROM users u JOIN friendships f ON f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id)) WHERE (u.jailed_until IS NULL OR u.jailed_until<=now()) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))), events AS (
+ q(`WITH friends AS (SELECT DISTINCT u.id,u.first_name,u.last_name,u.photo FROM users u JOIN friendships f ON f.accepted AND ((f.sender=$1 AND f.receiver=u.id) OR (f.receiver=$1 AND f.sender=u.id)) WHERE (u.jailed_until IS NULL OR u.jailed_until<=now()) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))), events AS (
  SELECT f.id AS actor,f.first_name,f.last_name,f.photo,'album' AS kind,f.id AS target,NULL::text AS title,a.created_at AS happened FROM friends f JOIN album_photos a ON a.owner=f.id
  UNION ALL SELECT f.id,f.first_name,f.last_name,f.photo,'community',c.id,c.name,m.joined_at FROM friends f JOIN members m ON m.user_id=f.id JOIN communities c ON c.id=m.community WHERE c.owner<>f.id AND (NOT c.forum_hidden OR EXISTS(SELECT 1 FROM members m2 WHERE m2.community=c.id AND m2.user_id=$1)) AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1)
  UNION ALL SELECT f.id,f.first_name,f.last_name,f.photo,'communityCreated',c.id,c.name,c.created_at FROM friends f JOIN communities c ON c.owner=f.id WHERE (NOT c.forum_hidden OR EXISTS(SELECT 1 FROM members m WHERE m.community=c.id AND m.user_id=$1)) AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1)
