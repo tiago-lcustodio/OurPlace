@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cacheDecision,cacheSeconds,normalizeMusic,periods,chartKinds} from '../lib/lastfm.mjs';
-import {musicShell,musicPeriods,homeMusicShell,neighborhoodRow,neighborhoodTrackLabel,mountHomeMusic} from '../public/vitrola.js';
+import {musicShell,musicPeriods,homeMusicShell,neighborhoodRow,neighborhoodTrackLabel,mountHomeMusic,tuningPhrases,tuningPhrase} from '../public/vitrola.js';
 const now=Date.parse('2026-12-08T20:00:00Z');
 const h=o=>new Headers(o);
 test('cache never exceeds freshness or local ceiling',()=>{
@@ -90,10 +90,12 @@ test('lazy music waits for continuous visibility and only queries once',async()=
  try{
  dispose=mountHomeMusic(root,async(route,data)=>{if(data){posts++;assert.equal(data.mode,'recent-visible-v1');return {enabled:true,items:[]}}return {enabled:true,vitrolas:[{id:1,name:'A',shared:true}],cooldownSeconds:0}});
  await flush();assert.equal(posts,0);assert.equal(timers.size,0);
- show(.5);assert.equal(timers.size,1);show(0);await tick();assert.equal(posts,0);
+ show(.5);assert.equal(timers.size,1);assert.ok(tuningPhrases.includes(status.textContent));show(0);assert.equal(status.textContent,'');await tick();assert.equal(posts,0);
  show(.5);document.hidden=true;listeners.get('visibilitychange')();await tick();assert.equal(posts,0);
- document.hidden=false;listeners.get('visibilitychange')();await tick();assert.equal(posts,1);
+ document.hidden=false;listeners.get('visibilitychange')();await tick();assert.equal(posts,1);assert.equal(status.textContent,'');
  show(0);show(1);await tick();assert.equal(posts,1);
  dispose();dispose=null;assert.equal(timers.size,0);
  }finally{dispose?.();Object.assign(globalThis,saved)}
 });
+
+test('all five tuning messages are selectable',()=>{assert.equal(new Set(tuningPhrases).size,5);for(let i=0;i<5;i++)assert.equal(tuningPhrase(()=> (i+.5)/5),tuningPhrases[i]);});

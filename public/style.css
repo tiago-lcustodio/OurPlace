@@ -53,3 +53,6 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 
 /* Compact neighborhood music panel */
 .neighborhood-title{margin-bottom:8px}.neighborhood-title h3{margin:0 0 3px}.neighborhood-title p{margin:0}.neighborhood-tabs{display:flex;gap:6px;margin:10px 0}.neighborhood-tabs button{padding:5px 12px;font-size:12px;background:#fff}.neighborhood-tabs button[aria-pressed=true]{background:#e8f1ff;border-color:#9bb8d6;font-weight:650}.neighborhood-list{margin:0}.neighborhood-row{padding:7px 0;align-items:center}.neighborhood-row .vinyl{width:36px;height:36px;flex-basis:36px}.neighborhood-row>div{min-width:0}.neighborhood-row small{display:block}.neighborhood-row span:not(.vinyl){overflow-wrap:anywhere}.neighborhood-foot{margin:7px 0 0;font-size:12px}#music-home-status:empty{display:none}#music-home-status{margin:5px 0}
+
+/* v0.10.17 — immediate feedback during visibility dwell and musical request */
+#music-home.neighborhood-tuning #music-home-status{font-style:italic;color:#425f7c} @media(prefers-reduced-motion:no-preference){#music-home.neighborhood-tuning .neighborhood-title .vinyl{animation:neighborhood-spin 3s linear infinite}@keyframes neighborhood-spin{to{transform:rotate(360deg)}}}
