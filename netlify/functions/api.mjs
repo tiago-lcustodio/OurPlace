@@ -236,21 +236,21 @@ export async function handler(event){
  if(route==='heritageAdmin'){if(!admin)fail('Acesso restrito',403);if(get)return respond(200,{open:(await one('SELECT first_generation_open FROM heritage_config WHERE singleton')).first_generation_open,users:await q('SELECT id,first_name,last_name FROM users ORDER BY created_at LIMIT 200'),history:await q("SELECT id,day::text AS day,title,body FROM heritage_history ORDER BY day DESC,id DESC"),awards:await q('SELECT h.owner,h.kind,u.first_name,u.last_name FROM honorary_badges h JOIN users u ON u.id=h.owner')});if(d.action==='generation'){await q('UPDATE heritage_config SET first_generation_open=$1 WHERE singleton',[d.open===true])}else if(d.action==='award'||d.action==='revoke'){if(!['colaborador','embaixador'].includes(d.kind))fail('Selo inválido');if(d.action==='award')await q('INSERT INTO honorary_badges VALUES($1,$2) ON CONFLICT DO NOTHING',[id(d.user),d.kind]);else await q('DELETE FROM honorary_badges WHERE owner=$1 AND kind=$2',[id(d.user),d.kind])}else if(d.action==='history'){const day=String(d.day);if(!/^\d{4}-\d{2}-\d{2}$/.test(day))fail('Data inválida');await q('INSERT INTO heritage_history(day,title,body) VALUES($1,$2,$3) ON CONFLICT(day,title) DO UPDATE SET body=excluded.body',[day,str(d.title,150),str(d.body,2000)])}else if(d.action==='historyEdit'){const day=String(d.day);if(!/^\d{4}-\d{2}-\d{2}$/.test(day))fail('Data inválida');const title=str(d.title,150),body=str(d.body,2000);if(await one('SELECT id FROM heritage_history WHERE day=$1 AND title=$2 AND id<>$3',[day,title,id(d.id)]))fail('Já existe um acontecimento com esta data e título',409);await q('UPDATE heritage_history SET day=$1,title=$2,body=$3 WHERE id=$4',[day,title,body,id(d.id)])}else if(d.action==='historyDelete'){await q('DELETE FROM heritage_history WHERE id=$1',[id(d.id)])}else if(d.action==='question'){const day=String(d.day);if(!/^\d{4}-\d{2}-\d{2}$/.test(day))fail('Data inválida');await q('INSERT INTO weekly_questions(question,starts_on) VALUES($1,$2) ON CONFLICT(starts_on) DO NOTHING',[str(d.question,300),day])}else fail('Ação inválida');return respond(200,{ok:true})}
  if(route==='heritage'&&get){
  await ensureHistorySchema();
- const manual=await q('SELECT day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
+ const manual=await q('SELECT id,day::text AS day,title,body FROM heritage_history WHERE day<=current_date ORDER BY day DESC,id DESC LIMIT 100');
  const marks=(await q("SELECT scope,threshold,observed,(reached_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM historical_milestones WHERE scope<>'community'")).map(milestoneEntry);
- const versions=await q("SELECT title,body,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
+ const versions=await q("SELECT title,body,'release' AS kind,(published_at AT TIME ZONE 'America/Sao_Paulo')::date::text AS day FROM release_announcements ORDER BY published_at DESC LIMIT 100");
  const history=[...manual,...marks,...versions].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,200);
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date());
  const md=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'});
  return respond(200,{history,today:manual.filter(x=>md.format(new Date(x.day+'T12:00:00Z'))===today)});
  }
  if(route==='trajectory'&&get){
- const events=await q(`SELECT 'ingress' AS kind,created_at AS happened,NULL::bigint AS target,NULL::text AS title FROM users WHERE id=$1
- UNION ALL SELECT 'anniversary',created_at+interval '1 year',NULL::bigint,NULL::text FROM users WHERE id=$1 AND created_at+interval '1 year'<=now()
- UNION ALL SELECT 'friend',f.accepted_at,u.id,concat_ws(' ',u.first_name,u.last_name) FROM friendships f JOIN users u ON u.id=CASE WHEN f.sender=$1 THEN f.receiver ELSE f.sender END WHERE f.accepted AND f.accepted_at IS NOT NULL AND (f.sender=$1 OR f.receiver=$1) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))
- UNION ALL SELECT 'created',c.created_at,c.id,c.name FROM communities c WHERE c.owner=$1
- UNION ALL SELECT 'joined',m.joined_at,c.id,c.name FROM members m JOIN communities c ON c.id=m.community WHERE m.user_id=$1 AND c.owner<>$1 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1)
- UNION ALL SELECT 'vitrola',linked_at,NULL::bigint,NULL::text FROM integrations WHERE owner=$1 AND provider='lastfm'
+ const events=await q(`SELECT 'ingress' AS kind,created_at AS happened,NULL::bigint AS target,NULL::text AS title,NULL::text AS photo FROM users WHERE id=$1
+ UNION ALL SELECT 'anniversary',created_at+interval '1 year',NULL::bigint,NULL::text,NULL::text FROM users WHERE id=$1 AND created_at+interval '1 year'<=now()
+ UNION ALL SELECT 'friend',f.accepted_at,u.id,concat_ws(' ',u.first_name,u.last_name),CASE WHEN u.jailed_until IS NULL OR u.jailed_until<=now() THEN u.photo ELSE NULL END FROM friendships f JOIN users u ON u.id=CASE WHEN f.sender=$1 THEN f.receiver ELSE f.sender END WHERE f.accepted AND f.accepted_at IS NOT NULL AND (f.sender=$1 OR f.receiver=$1) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.owner=$1 AND b.target=u.id) OR (b.target=$1 AND b.owner=u.id))
+ UNION ALL SELECT 'created',c.created_at,c.id,c.name,c.photo FROM communities c WHERE c.owner=$1
+ UNION ALL SELECT 'joined',m.joined_at,c.id,c.name,c.photo FROM members m JOIN communities c ON c.id=m.community WHERE m.user_id=$1 AND c.owner<>$1 AND NOT EXISTS(SELECT 1 FROM bans b WHERE b.community=c.id AND b.user_id=$1)
+ UNION ALL SELECT 'vitrola',linked_at,NULL::bigint,NULL::text,NULL::text FROM integrations WHERE owner=$1 AND provider='lastfm'
  ORDER BY happened DESC NULLS LAST LIMIT 200`,[uid]);
  return respond(200,{events});
  }
