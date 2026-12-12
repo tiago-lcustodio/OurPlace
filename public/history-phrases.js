@@ -3,7 +3,7 @@ export const milestonePhrases={
   "members": {
     "2": "O fundador ganha companhia.",
     "5": "Já dá para reunir a turma.",
-    "7": "Sete pessoas, um cantinho em comum.",
+    "7": "Sete pessoas, um espaço em comum.",
     "10": "A primeira dezena de histórias.",
     "25": "A vizinhança começa a crescer.",
     "50": "Já somos uma pequena vila.",
@@ -23,12 +23,12 @@ export const milestonePhrases={
   },
   "communities": {
     "1": "A primeira roda de conversa se abre.",
-    "5": "Cinco cantinhos para ideias diferentes.",
+    "5": "Cinco espaços para ideias diferentes.",
     "10": "Dez portas abertas à conversa.",
-    "25": "Nossa pequena cidade ganha novos bairros.",
+    "25": "Nossa cidade virtual ganha novos bairros.",
     "50": "Cinquenta lugares para encontrar a sua turma.",
     "100": "Cem espaços para compartilhar interesses.",
-    "250": "Um mapa cheio de cantinhos.",
+    "250": "Um mapa cheio de comunidades.",
     "500": "Quinhentas formas de estar junto."
   },
   "community": {
@@ -36,7 +36,7 @@ export const milestonePhrases={
     "10": "A turma ganhou novos rostos.",
     "20": "Mais vozes, mais histórias.",
     "50": "Cinquenta pessoas em torno de um interesse.",
-    "100": "Uma centena de vizinhos neste cantinho.",
+    "100": "Uma centena de vizinhos no OurPlace.",
     "200": "A conversa atravessa novas portas.",
     "500": "Quinhentas histórias sob o mesmo teto.",
     "1000": "Mil pessoas compartilham este espaço."
@@ -44,7 +44,7 @@ export const milestonePhrases={
   "vitrolas": {
     "1": "A primeira agulha toca o disco.",
     "5": "Cinco vitrolas dão ritmo à vizinhança.",
-    "10": "Dez cantinhos com trilha sonora própria.",
+    "10": "Dez perfis com trilha sonora própria.",
     "20": "A cidade começa a ganhar sua própria sonoridade.",
     "50": "Cinquenta vitrolas, incontáveis descobertas.",
     "100": "Cem trilhas sonoras para uma mesma cidade."
@@ -58,19 +58,19 @@ export const milestonePhrases={
   }
 };
 const eventPhrases={
-  "ingress": "Uma nova história começa neste cantinho.",
+  "ingress": "Uma nova história começa no OurPlace.",
   "friend": "Mais uma ponte entre duas histórias.",
   "created": "Uma ideia ganhou endereço próprio.",
-  "joined": "Você encontrou mais um cantinho para chamar de seu.",
+  "joined": "Mais uma comunidade na sua trajetória.",
   "vitrola": "A sua história ganhou trilha sonora.",
   "foundation": "Toda comunidade começa com uma ideia.",
   "personalAnniversary": "Um ano de histórias que são só suas.",
   "communityAnniversary": "Um ano de conversas sob o mesmo teto.",
-  "anniversary": "Mais um capítulo da nossa pequena cidade.",
+  "anniversary": "Mais um capítulo da nossa comunidade.",
   "manual": "Uma página a mais na memória coletiva.",
   "release": "Mais um capítulo da plataforma."
 };
 export function historyPhrase(kind,threshold,title=''){
- if(kind==='manual'&&/^(o nascimento|fundação) do ourplace$/i.test(String(title).trim()))return 'Tudo começou com um pequeno cantinho na internet.';
+ if(kind==='manual'&&/^(o nascimento|fundação) do ourplace$/i.test(String(title).trim()))return 'Tudo começou com um espaço independente na internet.';
  return (Object.hasOwn(milestonePhrases,kind)&&Object.hasOwn(milestonePhrases[kind],threshold)?milestonePhrases[kind][threshold]:null)||(Object.hasOwn(eventPhrases,kind)?eventPhrases[kind]:null)||'Mais uma lembrança para guardar.';
 }

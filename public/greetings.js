@@ -2,11 +2,11 @@
 export const greetingGroups={
   "acolhimento": [
     [
-      "Seu cantinho na internet.",
+      "Seu espaço na internet.",
       "Amigos, recados e comunidades. Sem pressa, sem algoritmo."
     ],
     [
-      "A internet também pode ser um abraço.",
+      "A internet também pode aproximar pessoas.",
       "Encontre pessoas, compartilhe histórias e cultive amizades."
     ],
     [
@@ -46,7 +46,7 @@ export const greetingGroups={
       "A internet de gente para gente está de volta."
     ],
     [
-      "Bem-vindo ao seu cantinho!",
+      "Bom ter você por aqui!",
       "Não temos nada urgente para você fazer. Que alívio."
     ],
     [
@@ -679,7 +679,7 @@ export const greetingGroups={
     ],
     [
       "Páginas pessoais",
-      "Cada cantinho podia ter uma cor diferente."
+      "Cada página podia ter uma cor diferente."
     ],
     [
       "O velho emoticon",
@@ -907,7 +907,7 @@ export const greetingGroups={
     ],
     [
       "O conselho consultivo",
-      "Uma pequena cidade também pode pensar coletivamente."
+      "Uma comunidade também pode pensar coletivamente."
     ],
     [
       "O mapa da cidade",
@@ -1221,7 +1221,7 @@ export const slogans=Object.values(greetingGroups).flat();
 export const receptions=[
   [
     "Olá, {nome}!",
-    "Veja o que está acontecendo no seu cantinho da internet."
+    "Veja o que está acontecendo no OurPlace."
   ],
   [
     "Oi, {nome}!",
@@ -1249,7 +1249,7 @@ export const receptions=[
   ],
   [
     "Salve, {nome}!",
-    "Seu cantinho continua aqui."
+    "O OurPlace continua por aqui."
   ],
   [
     "Tudo bem, {nome}?",
@@ -1296,7 +1296,7 @@ export const receptions=[
     "Escolha por onde passear."
   ],
   [
-    "Visitante querido, {nome}!",
+    "Boas-vindas, {nome}!",
     "O café imaginário está servido."
   ],
   [
@@ -1404,12 +1404,12 @@ export const receptions=[
     "As pequenas coisas também contam."
   ],
   [
-    "Um abraço virtual, {nome}.",
+    "Tudo certo, {nome}?",
     "Sem notificações extras."
   ],
   [
-    "Voltou ao cantinho, {nome}?",
-    "Ele continua aqui para você."
+    "De volta ao OurPlace, {nome}?",
+    "Fique à vontade para explorar."
   ],
   [
     "Saudações da praça, {nome}!",
@@ -1430,7 +1430,7 @@ export const homeTips=[
   "Em Meu Perfil, você pode contar um pouco sobre si, do seu jeito.",
   "Você pode vincular o Last.fm nas Integrações para montar sua própria Vitrola.",
   "Na página Pessoas, você pode encontrar membros e enviar pedidos de amizade.",
-  "Depoimentos são um jeito de guardar algumas palavras carinhosas no perfil de um amigo.",
+  "Depoimentos são um jeito de guardar algumas palavras de reconhecimento no perfil de um amigo.",
   "Na página Eventos, você pode organizar um encontro entre amigos.",
   "Uma enquete na comunidade permite descobrir o que os outros pensam sobre um assunto.",
   "Um tópico no fórum pode começar com uma pergunta, uma história ou uma curiosidade.",
@@ -1455,7 +1455,7 @@ export const homeTips=[
   "Um recado também pode ser uma lembrança engraçada de outros tempos.",
   "Você pode aceitar ou recusar pedidos de amizade no seu próprio ritmo.",
   "Seu álbum não precisa ser uma coleção de grandes acontecimentos.",
-  "Em OurPlace, você encontra as instituições da nossa pequena cidade virtual.",
+  "Em OurPlace, você encontra as instituições da nossa cidade virtual.",
   "Na sua trajetória pessoal, você pode revisitar momentos da sua história no OurPlace.",
   "Nas configurações de privacidade, você pode reservar determinadas informações aos amigos.",
   "Se preferir, você pode desativar as notificações opcionais por e-mail.",
@@ -1494,7 +1494,7 @@ export const homeTips=[
   "Você pode deixar uma comunidade quando quiser.",
   "Nas configurações, é possível controlar a visibilidade do perfil.",
   "Você pode bloquear uma pessoa se não quiser interagir com ela.",
-  "O Código de Convivência explica as regras da nossa pequena cidade.",
+  "O Código de Convivência explica as regras da nossa comunidade.",
   "No Diário Oficial, você encontra as notas das novas versões.",
   "O Arquivo Histórico guarda marcos coletivos da comunidade.",
   "A seção de aniversários inclui também o seu próprio dia.",
@@ -1515,7 +1515,7 @@ export const homeTips=[
   "O Livro de Visitas é um espaço diferente dos recados, feito para pequenas lembranças de passagem.",
   "Você pode excluir uma assinatura que deixou em um Livro de Visitas.",
   "No seu Livro de Visitas, você pode remover assinaturas que não queira manter.",
-  "Em Temas e selos, no menu do perfil, você encontra as opções de cores do seu cantinho.",
+  "Em Temas e selos, no menu do perfil, você encontra as opções de cores do seu perfil.",
   "Trocar o tema do perfil não altera as informações que você escreveu nele.",
   "Você pode experimentar um tema diferente e voltar ao anterior quando quiser.",
   "Em Temas e selos, você pode destacar até três dos selos que possui.",
@@ -1525,8 +1525,8 @@ export const homeTips=[
   "Amigos podem avaliar uns aos outros nas categorias legal, sexy e confiável.",
   "As avaliações entre amigos são uma possibilidade, não uma obrigação.",
   "Você pode conhecer as avaliações de um perfil pelos símbolos correspondentes.",
-  "No perfil de um amigo, a opção Enviar cartão permite fazer um pequeno gesto de carinho.",
-  "Um cartão de amizade pode ser enviado mesmo sem uma ocasião especial.",
+  "No perfil de um amigo, a opção Enviar cartão permite enviar uma mensagem diferente.",
+  "Um cartão de amizade pode ser enviado sem uma ocasião especial.",
   "Há cartões sociais de aniversário, agradecimento e amizade.",
   "Em Meus cartões, no seu perfil, você encontra os seus cartões sociais.",
   "Um cartão de agradecimento pode ser uma lembrança de uma gentileza.",
@@ -1563,7 +1563,7 @@ export const homeTips=[
   "Um evento pode servir para marcar uma sessão de cinema entre amigos.",
   "O Conselho do OurPlace pode ser lido pelos membros, mesmo por quem não integra a Diretoria.",
   "No Laboratório do OurPlace, a participação em experiências é voluntária.",
-  "O Diário Oficial também guarda notícias sobre mudanças na nossa pequena cidade.",
+  "O Diário Oficial também guarda notícias sobre mudanças na nossa comunidade.",
   "Em OurPlace, o Arquivo Histórico é um caminho para conhecer a origem dos selos.",
   "Na Central de Ajuda, há orientações sobre convites, notificações e selos.",
   "Você pode relatar uma dificuldade técnica pelo formulário da Central de Ajuda.",
