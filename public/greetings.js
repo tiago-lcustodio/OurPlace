@@ -1574,7 +1574,13 @@ export const homeTips=[
   "Na Pergunta da Semana, você pode alterar sua própria resposta.",
   "Você pode escolher não receber e-mails de recados sem deixar de receber recados na rede.",
   "Você pode escolher não receber e-mails de amizade sem deixar de fazer amigos.",
-  "Os temas, os selos e o Livro de Visitas ficam juntos em Temas e selos."
+  "Os temas, os selos e o Livro de Visitas ficam juntos em Temas e selos.",
+  "Você pode convidar pessoas que não conhecem nenhum dos membros atuais.",
+  "Seus convites não precisam de autorização da Administração.",
+  "Qualquer membro pode criar uma comunidade sobre seus interesses.",
+  "Você não precisa conhecer o fundador para fazer parte do OurPlace.",
+  "Uma comunidade também pode nascer de uma conversa entre dois amigos.",
+  "Os assuntos das comunidades são escolhidos por seus próprios membros."
 ];
 
 // Shuffle bag: no repeat until all hints have been shown. Browser-local only.

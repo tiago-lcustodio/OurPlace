@@ -438,3 +438,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS weekly_community_week_unique ON weekly_questio
 CREATE TABLE IF NOT EXISTS weekly_suggestions(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint NOT NULL REFERENCES users ON DELETE CASCADE,question text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS weekly_suggestions_order ON weekly_suggestions(created_at,id);
 CREATE INDEX IF NOT EXISTS weekly_suggestions_owner ON weekly_suggestions(owner);
+
+CREATE TABLE IF NOT EXISTS mail_campaigns(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, unique_key text UNIQUE, post_id bigint REFERENCES institution_posts ON DELETE SET NULL, subject text NOT NULL, body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS mail_campaign_deliveries(campaign bigint NOT NULL REFERENCES mail_campaigns ON DELETE CASCADE, recipient bigint NOT NULL REFERENCES users ON DELETE CASCADE, state text NOT NULL DEFAULT 'queued', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), address text, PRIMARY KEY(campaign,recipient));
+CREATE TABLE IF NOT EXISTS member_mail_log(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,recipient bigint NOT NULL REFERENCES users ON DELETE CASCADE,subject text NOT NULL,address text NOT NULL,state text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS member_mail_log_created ON member_mail_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS mail_campaign_queue ON mail_campaign_deliveries(state,created_at);
