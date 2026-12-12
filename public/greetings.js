@@ -1061,8 +1061,55 @@ export const homeTips=[
   "Se preferir, você pode desativar as notificações opcionais por e-mail.",
   "Você pode conhecer a história de uma comunidade ao visitar sua página, conforme a visibilidade do conteúdo.",
   "Uma comunidade pode reunir amigos de outros tempos ou pessoas com um interesse em comum.",
-  "Na Pergunta da semana, você pode compartilhar sua opinião quando tiver vontade.",
+  "Na Pergunta da Semana, você pode sugerir uma pergunta anônima para a comunidade.",
   "Você pode mudar as informações do seu perfil sempre que quiser.",
   "Se uma comunidade exige aprovação, você pode solicitar a entrada ao moderador.",
-  "Você pode explorar a rede, ler algumas conversas e voltar quando quiser."
+  "Você pode explorar a rede, ler algumas conversas e voltar quando quiser.",
+  "A caixa de perguntas aceita sugestões de qualquer membro, sem votação.",
+  "As perguntas das semanas anteriores continuam disponíveis para conversar.",
+  "Uma pergunta anônima pode ser sobre uma curiosidade qualquer.",
+  "Você pode editar ou retirar suas sugestões enquanto estiverem na fila.",
+  "A fila de perguntas segue a ordem de chegada, com espaço para autores diferentes.",
+  "Os recados ficam no perfil de quem os recebe.",
+  "Você pode responder a um recado com outro recado.",
+  "Uma foto de perfil pode ser um desenho ou uma paisagem.",
+  "Não precisa preencher todos os campos opcionais do perfil.",
+  "Uma comunidade pode ter um fórum reservado aos membros.",
+  "O moderador pode escolher se a entrada na comunidade exige aprovação.",
+  "Você pode encontrar comunidades pela lista de assuntos.",
+  "Os tópicos de uma comunidade são espaços para conversas mais demoradas.",
+  "Uma enquete pode servir para escolher o próximo filme da turma.",
+  "Você pode visitar uma comunidade antes de decidir entrar, conforme suas permissões.",
+  "Os eventos podem ser uma simples reunião virtual.",
+  "Um evento pode ajudar a reunir amigos para uma partida de jogo.",
+  "Seu álbum pode ter uma legenda para cada fotografia.",
+  "Na página Pessoas, você pode descobrir amizades em comum.",
+  "Você pode deixar um depoimento contando como conheceu um amigo.",
+  "Depoimentos ficam disponíveis conforme a aprovação de quem os recebe.",
+  "Na Vitrola, as estatísticas musicais ajudam a revisitar suas próprias descobertas.",
+  "A integração com o Last.fm é opcional.",
+  "Nas Vitrolas da vizinhança, você pode alternar entre todos e seus amigos.",
+  "Você pode compartilhar uma recomendação cultural no seu perfil.",
+  "Um convite pode ser enviado quando encontrar alguém que gostaria de trazer.",
+  "Você pode deixar uma comunidade quando quiser.",
+  "Nas configurações, é possível controlar a visibilidade do perfil.",
+  "Você pode bloquear uma pessoa se não quiser interagir com ela.",
+  "O Código de Convivência explica as regras da nossa pequena cidade.",
+  "No Diário Oficial, você encontra as notas das novas versões.",
+  "O Arquivo Histórico guarda marcos coletivos da comunidade.",
+  "A seção de aniversários inclui também o seu próprio dia.",
+  "Você pode trocar a foto do perfil sem mudar o restante das informações.",
+  "Seu perfil pode guardar uma lista de interesses e hobbies.",
+  "Uma comunidade pode reunir pessoas que gostam de um livro específico.",
+  "Uma comunidade também pode ser dedicada a uma piada interna.",
+  "Uma conversa pode continuar de onde parou, mesmo depois de alguns dias.",
+  "Não existe uma ordem obrigatória para explorar o OurPlace.",
+  "A página inicial reúne novidades recentes dos amigos e comunidades."
 ];
+// Shuffle bag: no repeat until all hints have been shown. Browser-local only.
+export function nextHomeTip(items,remaining,random=Math.random){
+ const pool=remaining.length?remaining.slice():items.slice();
+ const index=Math.min(pool.length-1,Math.floor(random()*pool.length));
+ const tip=pool.splice(index,1)[0];
+ return {tip,remaining:pool};
+}

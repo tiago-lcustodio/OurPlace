@@ -430,3 +430,11 @@ CREATE TABLE IF NOT EXISTS frequency_config(singleton boolean PRIMARY KEY DEFAUL
 CREATE TABLE IF NOT EXISTS frequency_days(day date NOT NULL,member_key text NOT NULL,source text NOT NULL CHECK(source IN ('direct','reconstructed')),PRIMARY KEY(day,member_key));
 CREATE TABLE IF NOT EXISTS frequency_daily_totals(day date PRIMARY KEY,visitors integer NOT NULL,source text NOT NULL CHECK(source IN ('direct','reconstructed')));
 CREATE TABLE IF NOT EXISTS frequency_rollups(day date PRIMARY KEY,weekly integer,monthly integer);
+
+ALTER TABLE weekly_questions ADD COLUMN IF NOT EXISTS suggested_by bigint REFERENCES users ON DELETE SET NULL;
+ALTER TABLE weekly_questions ADD COLUMN IF NOT EXISTS community_week date;
+ALTER TABLE weekly_questions ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS weekly_community_week_unique ON weekly_questions(community_week) WHERE community_week IS NOT NULL;
+CREATE TABLE IF NOT EXISTS weekly_suggestions(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,owner bigint NOT NULL REFERENCES users ON DELETE CASCADE,question text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS weekly_suggestions_order ON weekly_suggestions(created_at,id);
+CREATE INDEX IF NOT EXISTS weekly_suggestions_owner ON weekly_suggestions(owner);
