@@ -1,8 +1,8 @@
-import {overviewView} from './admin-overview.js?v=0.10.31';
-import {historyPhrase} from './history-phrases.js?v=0.10.31';
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.31';
+import {overviewView} from './admin-overview.js?v=0.10.32';
+import {historyPhrase} from './history-phrases.js?v=0.10.32';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.32';
 import {readLastfmReturn} from './integration-return.js';
-import {slogans,receptions,pickGreeting,personalize,homeTips,nextHomeTip} from './greetings.js?v=0.10.31';
+import {slogans,receptions,pickGreeting,personalize,homeTips,nextHomeTip} from './greetings.js?v=0.10.32';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let me=null,challenge=null,registrationChallenge=null,latestInvite='';
 const mailOptions=(prefs={})=>[['mail_friend','Solicitações de amizade'],['mail_scrap','Novos recados'],['mail_testimonial','Novos depoimentos'],['mail_release','Novidades e atualizações do OurPlace']].map(([key,label])=>'<label><input type="checkbox" name="'+key+'" '+(prefs[key]!==false?'checked':'')+'> '+label+'</label>').join('');

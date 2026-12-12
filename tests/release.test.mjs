@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {release,releases,releaseTitle,releaseBody,emailBody,editorialAlias,historicalVersion} from '../lib/release.mjs';
 test('manifesto atual e aliases históricos',()=>{
- assert.equal(release.version,'0.10.31');assert.equal(release.kind,'minor');
+ assert.equal(release.version,'0.10.32');assert.equal(release.kind,'minor');
  assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
  assert.ok(releases.slice(0,3).every(r=>r.historical));
- assert.equal(releaseTitle(release),'OurPlace v0.10.31 — Um espaço em comum');
+ assert.equal(releaseTitle(release),'OurPlace v0.10.32 — Alcance das comunicações');
  assert.match(releaseBody(release),/Administração$/);
 });
 test('email maior inclui todas as menores desde a maior anterior',()=>{
