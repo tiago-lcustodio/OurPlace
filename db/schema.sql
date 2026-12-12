@@ -446,7 +446,7 @@ CREATE INDEX IF NOT EXISTS member_mail_log_created ON member_mail_log(created_at
 CREATE INDEX IF NOT EXISTS mail_campaign_queue ON mail_campaign_deliveries(state,created_at);
 
 ALTER TABLE communities ADD COLUMN IF NOT EXISTS founder bigint REFERENCES users ON DELETE SET NULL;
-UPDATE communities SET founder=owner WHERE founder IS NULL AND owner IS NOT NULL;
+DO $$ BEGIN IF to_regclass('community_ownership_schema') IS NULL THEN UPDATE communities SET founder=owner WHERE founder IS NULL AND owner IS NOT NULL; END IF; END $$;
 CREATE TABLE IF NOT EXISTS community_ownership_offers(community bigint PRIMARY KEY REFERENCES communities ON DELETE CASCADE, sender bigint NOT NULL REFERENCES users ON DELETE CASCADE, recipient bigint NOT NULL REFERENCES users ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), CHECK(sender<>recipient));
 CREATE TABLE IF NOT EXISTS community_ownership_history(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, community bigint NOT NULL REFERENCES communities ON DELETE CASCADE, kind text NOT NULL CHECK(kind IN ('transfer','abandon','adopt')), previous_owner bigint REFERENCES users ON DELETE SET NULL, next_owner bigint REFERENCES users ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS community_ownership_schema(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton));
