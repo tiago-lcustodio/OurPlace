@@ -202,6 +202,106 @@ export const greetingGroups={
     [
       "História",
       "A primeira página da World Wide Web explicava o próprio projeto da Web."
+    ],
+    [
+      "Relatório de física",
+      "A gravidade continua em operação, inclusive às segundas-feiras."
+    ],
+    [
+      "Nota de química",
+      "Não confunda uma solução química com a solução de todos os seus problemas."
+    ],
+    [
+      "Astronomia doméstica",
+      "O universo é imenso e ainda assim ninguém encontra o controle remoto."
+    ],
+    [
+      "Departamento de entropia",
+      "A gaveta de cabos voltou espontaneamente ao estado de desordem."
+    ],
+    [
+      "Experimento mental",
+      "O gato de Schrödinger pediu para sair da caixa e tomar um café."
+    ],
+    [
+      "Revisão por pares",
+      "Dois pombos avaliaram o manuscrito. Nenhum apresentou comentários úteis."
+    ],
+    [
+      "Observação científica",
+      "A chaleira parece demorar mais quando recebe atenção exclusiva."
+    ],
+    [
+      "Hipótese em teste",
+      "Talvez a melhor parte do café seja a segunda xícara."
+    ],
+    [
+      "Estatística da cozinha",
+      "A última fatia de bolo é uma amostra bastante disputada."
+    ],
+    [
+      "Nota metodológica",
+      "Uma coincidência não é uma explicação, mas rende uma boa conversa."
+    ],
+    [
+      "Laboratório imaginário",
+      "O béquer foi promovido a copo de água durante o intervalo."
+    ],
+    [
+      "Microbiologia recreativa",
+      "As bactérias não receberam o memorando sobre o fim de semana."
+    ],
+    [
+      "Comunicado da botânica",
+      "O cacto não parece muito interessado em abraços."
+    ],
+    [
+      "Paleontologia",
+      "Os dinossauros nunca precisaram atualizar a senha do Wi-Fi."
+    ],
+    [
+      "Física de partículas",
+      "O elétron recusou-se a informar exatamente onde estava e para onde ia."
+    ],
+    [
+      "Astronomia",
+      "Plutão continua por aí, independentemente das nossas classificações."
+    ],
+    [
+      "Termodinâmica",
+      "O café esfria até quando você está escrevendo uma resposta muito importante."
+    ],
+    [
+      "Geologia",
+      "A pedra do jardim mantém uma postura admiravelmente paciente."
+    ],
+    [
+      "Biologia marinha",
+      "O polvo possui três corações, mas não precisa preencher três perfis."
+    ],
+    [
+      "Genética",
+      "A semelhança com seu tio pode ser mais do que uma impressão."
+    ],
+    [
+      "Estudo longitudinal",
+      "A planta da janela continua crescendo sem consultar o calendário."
+    ],
+    [
+      "Estudo piloto",
+      "A primeira tentativa de fazer pão produziu resultados comestíveis, talvez."
+    ],
+    [
+      "Nota de zoologia",
+      "O caracol não demonstrou preocupação com metas de velocidade."
+    ],
+    [
+      "Divulgação científica",
+      "O Sol não precisa de uma equipe de marketing para aparecer."
+    ],
+    [
+      "Conclusões preliminares",
+      "Mais pesquisas serão necessárias. Mais café também."
     ]
   ],
   "charadas": [
@@ -406,6 +506,106 @@ export const greetingGroups={
     [
       "O fim desta frase",
       "Parabéns, você chegou ao ponto final."
+    ],
+    [
+      "Comunicado da gaveta",
+      "As canetas continuam desaparecendo em circunstâncias pouco esclarecidas."
+    ],
+    [
+      "Aviso municipal",
+      "A calçada imaginária foi varrida por um funcionário igualmente imaginário."
+    ],
+    [
+      "Nota oficial",
+      "A colher de pau não pretende disputar nenhum cargo eletivo."
+    ],
+    [
+      "Entrevista exclusiva",
+      "Uma almofada revelou que prefere assuntos leves."
+    ],
+    [
+      "Serviço de utilidade duvidosa",
+      "A previsão é de que os objetos imóveis permaneçam onde estão, salvo exceções."
+    ],
+    [
+      "Departamento de assuntos circulares",
+      "A reunião terminou exatamente onde começou."
+    ],
+    [
+      "Relatório gastronômico",
+      "O biscoito foi consumido antes que a comissão pudesse avaliá-lo."
+    ],
+    [
+      "Notícia de última hora",
+      "A última hora acaba de deixar de ser a última."
+    ],
+    [
+      "Aviso aos navegantes",
+      "O sofá encontra-se em excelentes condições de navegação estacionária."
+    ],
+    [
+      "Investigação doméstica",
+      "As evidências apontam para o gato. O gato aponta para a janela."
+    ],
+    [
+      "Parecer técnico",
+      "A cadeira considera desnecessário permanecer de pé."
+    ],
+    [
+      "Resultado do concurso",
+      "O primeiro lugar em não participar foi declarado inconclusivo."
+    ],
+    [
+      "Meteorologia de escritório",
+      "Possibilidade de neblina mental antes do primeiro café."
+    ],
+    [
+      "Correspondência extraviada",
+      "O envelope imaginário chegou sem nenhuma expectativa."
+    ],
+    [
+      "Departamento de relógios",
+      "Os ponteiros continuam trabalhando em círculos."
+    ],
+    [
+      "Acontecimento extraordinário",
+      "Uma porta foi aberta e, surpreendentemente, estava aberta."
+    ],
+    [
+      "Conselho de especialistas",
+      "Nunca subestime a capacidade de uma sacola de guardar outras sacolas."
+    ],
+    [
+      "Aviso de biblioteca",
+      "O livro fechado não fará comentários sobre o seu conteúdo."
+    ],
+    [
+      "Pesquisa de opinião",
+      "A maioria das plantas consultadas permaneceu em silêncio."
+    ],
+    [
+      "Nota de rodapé",
+      "Esta nota não está no rodapé. Pedimos a compreensão de todos."
+    ],
+    [
+      "O mistério da cozinha",
+      "O pote sem tampa e a tampa sem pote ainda não se encontraram."
+    ],
+    [
+      "Balanço da tarde",
+      "O expediente imaginário produziu três suspiros e uma ideia."
+    ],
+    [
+      "Comissão do nada",
+      "A pauta de hoje foi considerada perfeitamente dispensável."
+    ],
+    [
+      "Notícia cultural",
+      "O corredor recebeu uma exposição permanente de sombras."
+    ],
+    [
+      "Classificados",
+      "Procura-se um minuto que tenha exatamente sessenta segundos."
     ]
   ],
   "nostalgia": [
@@ -610,6 +810,46 @@ export const greetingGroups={
     [
       "Sobre o afeto",
       "Pequenos gestos podem carregar grandes significados."
+    ],
+    [
+      "Pequena reflexão",
+      "Às vezes uma opinião pode ficar em rascunho para sempre."
+    ],
+    [
+      "Sobre o absurdo",
+      "Nem todo papo furado precisa ser consertado."
+    ],
+    [
+      "Sobre a dúvida",
+      "Uma pergunta sem resposta ainda pode render uma tarde agradável."
+    ],
+    [
+      "Sobre a pressa",
+      "O amanhã não precisa ser carregado antecipadamente."
+    ],
+    [
+      "Sobre a conversa",
+      "Mudar de assunto também é uma forma de explorar o mundo."
+    ],
+    [
+      "Sobre a liberdade",
+      "Não fazer nada por alguns minutos é uma opção perfeitamente válida."
+    ],
+    [
+      "Sobre a memória",
+      "A melhor história pode ser aquela que alguém conta de um jeito diferente."
+    ],
+    [
+      "Sobre o cotidiano",
+      "Uma xícara de café não precisa ter um significado metafísico."
+    ],
+    [
+      "Sobre a curiosidade",
+      "Nem toda descoberta precisa ser útil."
+    ],
+    [
+      "Sobre as ideias",
+      "Até uma hipótese absurda pode servir para começar uma conversa."
     ]
   ],
   "cidade": [
@@ -712,6 +952,66 @@ export const greetingGroups={
     [
       "Nosso lugar em comum.",
       "O que torna uma cidade especial são seus habitantes."
+    ],
+    [
+      "Boletim da praça",
+      "O banco imaginário ganhou uma almofada imaginária."
+    ],
+    [
+      "A padaria da esquina",
+      "O pão de queijo foi declarado assunto de interesse público."
+    ],
+    [
+      "A rádio da vizinhança",
+      "A programação de hoje inclui silêncio entre uma música e outra."
+    ],
+    [
+      "O museu municipal",
+      "A exposição de coisas que ninguém sabe onde guardar segue aberta."
+    ],
+    [
+      "A estação ferroviária",
+      "O trem dos assuntos aleatórios não tem destino definido."
+    ],
+    [
+      "A biblioteca da vila",
+      "O empréstimo de ideias não exige carteirinha."
+    ],
+    [
+      "O correio municipal",
+      "O carteiro imaginário não cobra resposta aos recados."
+    ],
+    [
+      "O jardim da praça",
+      "As flores estão dispensadas de qualquer obrigação de produtividade."
+    ],
+    [
+      "A prefeitura da cidade virtual",
+      "O expediente dos assuntos urgentes foi suspenso por falta de urgência."
+    ],
+    [
+      "O café da rua principal",
+      "Há espaço para conversas que não chegam a conclusão nenhuma."
+    ],
+    [
+      "O observatório da vila",
+      "Hoje também vale olhar para o céu sem procurar nada."
+    ],
+    [
+      "O cinema da esquina",
+      "O intervalo pode durar o tempo que a conversa precisar."
+    ],
+    [
+      "A feira municipal",
+      "Ideias de todos os tamanhos estão disponíveis, sem etiqueta de preço."
+    ],
+    [
+      "O mapa da vizinhança",
+      "Algumas ruas levam a assuntos completamente inesperados."
+    ],
+    [
+      "A praça dos curiosos",
+      "Perguntas estranhas são bem-vindas, inclusive as sem resposta."
     ]
   ],
   "nerd": [
@@ -814,6 +1114,106 @@ export const greetingGroups={
     [
       "A última linha",
       "Não há código secreto depois desta mensagem."
+    ],
+    [
+      "Compilação concluída",
+      "O programa executou. Ninguém sabe ainda se era isso que ele deveria fazer."
+    ],
+    [
+      "Erro 418",
+      "A chaleira prefere não participar desta reunião."
+    ],
+    [
+      "Depuração",
+      "O bug desapareceu quando alguém resolveu mostrar o problema."
+    ],
+    [
+      "Controle de versões",
+      "A versão final_final_agora_sim continua em desenvolvimento."
+    ],
+    [
+      "Banco de dados",
+      "A tabela de assuntos pendentes está convenientemente vazia neste momento imaginário."
+    ],
+    [
+      "Consulta SQL",
+      "SELECT café FROM cozinha; nenhum resultado encontrado. Situação delicada."
+    ],
+    [
+      "Manual de hardware",
+      "Se o cabo não encaixa, talvez não seja o cabo certo."
+    ],
+    [
+      "Engenharia de software",
+      "O comentário diz uma coisa. O código tem outras ideias."
+    ],
+    [
+      "Sistema operacional",
+      "A preguiça solicitou prioridade máxima no escalonador."
+    ],
+    [
+      "Rede local",
+      "O roteador está fazendo o melhor que pode, dadas as circunstâncias."
+    ],
+    [
+      "Protocolo alternativo",
+      "SYN, ACK e um olá para quem chegou."
+    ],
+    [
+      "Memória RAM",
+      "O cérebro abriu muitas abas e esqueceu qual estava tocando música."
+    ],
+    [
+      "Algoritmo de busca",
+      "O objeto procurado estava exatamente onde você tinha acabado de olhar."
+    ],
+    [
+      "Recursividade",
+      "Para entender a pausa, primeiro faça uma pausa."
+    ],
+    [
+      "Ponteiros",
+      "A seta indica o café, mas não é o café."
+    ],
+    [
+      "Complexidade temporal",
+      "Encontrar uma meia no escuro tem custo variável."
+    ],
+    [
+      "Nota de segurança",
+      "A senha do gato continua sendo um assunto estritamente felino."
+    ],
+    [
+      "Interface gráfica",
+      "O botão imaginário de desfazer segunda-feira ainda não foi implementado."
+    ],
+    [
+      "Modo sandbox",
+      "As ideias estranhas podem brincar sem compromisso."
+    ],
+    [
+      "Código legado",
+      "Aquela função misteriosa trabalha aqui desde antes de alguém se lembrar."
+    ],
+    [
+      "Teste unitário",
+      "A torradeira passou no teste de produzir torradas. O grau de tostagem segue em debate."
+    ],
+    [
+      "Solicitação de merge",
+      "A pausa para o café foi aprovada sem conflitos."
+    ],
+    [
+      "Commit vazio",
+      "Nenhuma mudança necessária. Às vezes isso é uma boa notícia."
+    ],
+    [
+      "Software livre",
+      "Até os pensamentos podem circular sem licença de uso imaginária."
+    ],
+    [
+      "Relatório de incidentes",
+      "O teclado perdeu uma tecla. As demais preferiram não comentar."
     ]
   ]
 };
@@ -1104,8 +1504,79 @@ export const homeTips=[
   "Uma comunidade também pode ser dedicada a uma piada interna.",
   "Uma conversa pode continuar de onde parou, mesmo depois de alguns dias.",
   "Não existe uma ordem obrigatória para explorar o OurPlace.",
-  "A página inicial reúne novidades recentes dos amigos e comunidades."
+  "A página inicial reúne novidades recentes dos amigos e comunidades.",
+  "Em Meu Perfil, Minhas cápsulas permite escrever mensagens privadas para o seu eu do futuro.",
+  "Uma cápsula do tempo só revela sua mensagem na data que você escolher.",
+  "Você pode guardar uma lembrança de hoje numa cápsula para abrir daqui a alguns meses.",
+  "Uma cápsula fechada pode ser excluída se você mudar de ideia.",
+  "Minhas cápsulas fica no menu lateral do seu próprio perfil.",
+  "Em Temas e selos, você pode ativar o Livro de Visitas do seu perfil.",
+  "Quando um amigo habilita o Livro de Visitas, você pode deixar uma assinatura por lá.",
+  "O Livro de Visitas é um espaço diferente dos recados, feito para pequenas lembranças de passagem.",
+  "Você pode excluir uma assinatura que deixou em um Livro de Visitas.",
+  "No seu Livro de Visitas, você pode remover assinaturas que não queira manter.",
+  "Em Temas e selos, no menu do perfil, você encontra as opções de cores do seu cantinho.",
+  "Trocar o tema do perfil não altera as informações que você escreveu nele.",
+  "Você pode experimentar um tema diferente e voltar ao anterior quando quiser.",
+  "Em Temas e selos, você pode destacar até três dos selos que possui.",
+  "Clicar em um selo de pertencimento leva à explicação do seu significado.",
+  "Os selos representam história e pertencimento, não pontos de experiência.",
+  "O Arquivo Histórico explica os critérios dos diferentes selos.",
+  "Amigos podem avaliar uns aos outros nas categorias legal, sexy e confiável.",
+  "As avaliações entre amigos são uma possibilidade, não uma obrigação.",
+  "Você pode conhecer as avaliações de um perfil pelos símbolos correspondentes.",
+  "No perfil de um amigo, a opção Enviar cartão permite fazer um pequeno gesto de carinho.",
+  "Um cartão de amizade pode ser enviado mesmo sem uma ocasião especial.",
+  "Há cartões sociais de aniversário, agradecimento e amizade.",
+  "Em Meus cartões, no seu perfil, você encontra os seus cartões sociais.",
+  "Um cartão de agradecimento pode ser uma lembrança de uma gentileza.",
+  "Um cartão de aniversário é uma alternativa ao recado tradicional.",
+  "Minha trajetória reúne acontecimentos da sua própria história na rede.",
+  "Você pode encontrar Minha trajetória no menu lateral do seu perfil.",
+  "Nos perfis de amigos, a data da amizade aparece quando está registrada.",
+  "Os perfis mostram desde quando cada pessoa faz parte do OurPlace.",
+  "Em Configurações, você pode ativar ou desativar o registro recíproco de visitas aos perfis.",
+  "O registro de visitas aos perfis é opcional e funciona de maneira recíproca.",
+  "Você pode reservar seus recados somente aos amigos nas configurações de privacidade.",
+  "Você pode restringir a visibilidade do perfil aos seus amigos.",
+  "Em Configurações, a lista de pessoas bloqueadas permite gerenciar seus bloqueios.",
+  "Uma enquete de comunidade pode ter até cinco alternativas.",
+  "Ao criar uma enquete, você escolhe a data em que ela será encerrada.",
+  "Os resultados de uma enquete podem aparecer antes ou depois do voto, conforme a configuração.",
+  "Uma enquete também pode revelar os resultados somente após o encerramento.",
+  "As enquetes encerradas ficam reunidas no histórico de enquetes da comunidade.",
+  "Você pode ver qual alternativa escolheu em uma enquete que já respondeu.",
+  "Uma enquete pode ajudar a decidir entre chá, café e a misteriosa terceira opção.",
+  "Em uma comunidade da qual participa, você pode propor uma enquete sobre um interesse comum.",
+  "Uma enquete pode ser uma forma divertida de perguntar qual jogo jogar no fim de semana.",
+  "Na Vitrola, você encontra informações musicais obtidas a partir do Last.fm.",
+  "Em Integrações, você pode desvincular sua conta do Last.fm quando quiser.",
+  "Compartilhar músicas nas Vitrolas da vizinhança é uma escolha adicional e opcional.",
+  "A Vitrola não precisa estar disponível para todo mundo: você pode ajustar a privacidade.",
+  "Uma visita à Vitrola de um amigo pode render uma descoberta musical inesperada.",
+  "O álbum do perfil comporta até nove fotografias.",
+  "Uma legenda de foto pode guardar o contexto de uma lembrança.",
+  "Você pode usar uma foto de um objeto querido no seu álbum, sem precisar aparecer nela.",
+  "Um link de convite é individual e pode ser compartilhado com a pessoa escolhida.",
+  "Na página Convidar, você pode escolher entre enviar um e-mail e gerar um link.",
+  "Os eventos têm uma data e um espaço próprio de conversa.",
+  "Um evento pode servir para marcar uma sessão de cinema entre amigos.",
+  "O Conselho do OurPlace pode ser lido pelos membros, mesmo por quem não integra a Diretoria.",
+  "No Laboratório do OurPlace, a participação em experiências é voluntária.",
+  "O Diário Oficial também guarda notícias sobre mudanças na nossa pequena cidade.",
+  "Em OurPlace, o Arquivo Histórico é um caminho para conhecer a origem dos selos.",
+  "Na Central de Ajuda, há orientações sobre convites, notificações e selos.",
+  "Você pode relatar uma dificuldade técnica pelo formulário da Central de Ajuda.",
+  "Em Configurações, você pode consultar seu próprio histórico disciplinar.",
+  "A caixa da Pergunta da Semana aceita até três sugestões pendentes por membro.",
+  "Você pode responder a uma pergunta antiga, mesmo depois de uma nova ter sido publicada.",
+  "Uma pergunta da semana pode ser curiosa, filosófica ou simplesmente engraçada.",
+  "Na Pergunta da Semana, você pode alterar sua própria resposta.",
+  "Você pode escolher não receber e-mails de recados sem deixar de receber recados na rede.",
+  "Você pode escolher não receber e-mails de amizade sem deixar de fazer amigos.",
+  "Os temas, os selos e o Livro de Visitas ficam juntos em Temas e selos."
 ];
+
 // Shuffle bag: no repeat until all hints have been shown. Browser-local only.
 export function nextHomeTip(items,remaining,random=Math.random){
  const pool=remaining.length?remaining.slice():items.slice();
