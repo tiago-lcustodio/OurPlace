@@ -1,8 +1,8 @@
-import {overviewView} from './admin-overview.js?v=0.10.33';
-import {historyPhrase} from './history-phrases.js?v=0.10.33';
-import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.33';
+import {overviewView,printOverview} from './admin-overview.js?v=0.10.34';
+import {historyPhrase} from './history-phrases.js?v=0.10.34';
+import {musicShell,mountMusic,homeMusicShell,mountHomeMusic} from './vitrola.js?v=0.10.34';
 import {readLastfmReturn} from './integration-return.js';
-import {slogans,receptions,pickGreeting,personalize,homeTips,nextHomeTip} from './greetings.js?v=0.10.33';
+import {slogans,receptions,pickGreeting,personalize,homeTips,nextHomeTip} from './greetings.js?v=0.10.34';
 const app=document.querySelector('#app'),nav=document.querySelector('#nav');
 let me=null,challenge=null,registrationChallenge=null,latestInvite='';
 const mailOptions=(prefs={})=>[['mail_friend','Solicitações de amizade'],['mail_scrap','Novos recados'],['mail_testimonial','Novos depoimentos'],['mail_release','Novidades e atualizações do OurPlace']].map(([key,label])=>'<label><input type="checkbox" name="'+key+'" '+(prefs[key]!==false?'checked':'')+'> '+label+'</label>').join('');
@@ -204,4 +204,4 @@ let refreshing=false;
 async function refreshNotifications(){if(!me||document.hidden||refreshing)return;refreshing=true;const seq=renderSeq;try{const fresh=await api('me');if(seq!==renderSeq||!same(fresh.id))return;const changed=fresh.unread_scraps!==me.unread_scraps;me=fresh;recordVisibleFrequency();updateBadges();if(changed){document.querySelectorAll('.profile-scrap-badge').forEach(el=>el.innerHTML=scrapNotice(me.unread_scraps))}}catch{}finally{refreshing=false}}
 setInterval(refreshNotifications,600000);window.addEventListener('focus',refreshNotifications);render();
 
-app.addEventListener('click',e=>{if(e.target.closest('[data-overview-refresh]'))render()});
+app.addEventListener('click',e=>{if(e.target.closest('[data-overview-refresh]'))render();const report=e.target.closest('[data-overview-report]');if(report&&me?.role==='admin')printOverview(app,report.dataset.overviewReport)});
