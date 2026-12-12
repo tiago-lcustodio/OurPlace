@@ -32,7 +32,7 @@ export default async function releaseMail(){
  const p=(await db.query('UPDATE users SET unsubscribe_key=coalesce(unsubscribe_key,$2) WHERE id=$1 AND mail_release AND banned_at IS NULL AND (jailed_until IS NULL OR jailed_until<=now()) RETURNING email,unsubscribe_key',[u.id,randomBytes(32).toString('hex')])).rows[0];if(!p){await db.query("UPDATE release_deliveries SET state='skipped' WHERE version=$1 AND recipient=$2",[announcement.version,u.id]);continue}
  const unsubscribe=new URL('/#unsubscribe/'+p.unsubscribe_key,process.env.APP_URL).href,url=new URL('/#institution/gazette',process.env.APP_URL).href;
  await smtp.sendMail({from:process.env.MAIL_FROM,to:p.email,subject:announcement.title,text:announcement.body+'\n'+url+'\nDesativar notificações: '+unsubscribe,html:'<h1 style="color:#5388bd">Our<span style="color:#db77a6">Place</span></h1><h2>'+esc(announcement.title)+'</h2><p>'+esc(announcement.body).replace(/\n/g,'<br>')+'</p><p><a href="'+esc(url)+'">Diário Oficial</a></p><p><a href="'+esc(unsubscribe)+'">Desativar notificações</a></p>'});
- await db.query("UPDATE release_deliveries SET state='sent' WHERE version=$1 AND recipient=$2",[announcement.version,u.id]);
+ await db.query("UPDATE release_deliveries SET state='sent' WHERE version=$1 AND recipient=$2",[announcement.version,u.id]);try{await run("INSERT INTO member_mail_log(recipient,subject,address,state) VALUES($1,$2,$3,'sent')",[u.id,announcement.title,p.email])}catch{console.error('Release mail log unavailable')}
  }catch(e){console.error('Release delivery failed',e.code||e.name);await db.query("UPDATE release_deliveries SET state='failed' WHERE version=$1 AND recipient=$2",[announcement.version,u.id])}}
  }finally{await db.end();smtp?.close()}
 }
