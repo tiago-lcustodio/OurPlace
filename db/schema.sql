@@ -425,3 +425,8 @@ ALTER TABLE appeals ADD COLUMN IF NOT EXISTS decision_reason text;
 CREATE TABLE IF NOT EXISTS terms_acceptances (owner bigint REFERENCES users ON DELETE CASCADE, version text NOT NULL, accepted_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner,version));
 CREATE TABLE IF NOT EXISTS governance_schema (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton));
 INSERT INTO governance_schema VALUES(true) ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS frequency_config(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),started_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS frequency_days(day date NOT NULL,member_key text NOT NULL,source text NOT NULL CHECK(source IN ('direct','reconstructed')),PRIMARY KEY(day,member_key));
+CREATE TABLE IF NOT EXISTS frequency_daily_totals(day date PRIMARY KEY,visitors integer NOT NULL,source text NOT NULL CHECK(source IN ('direct','reconstructed')));
+CREATE TABLE IF NOT EXISTS frequency_rollups(day date PRIMARY KEY,weekly integer,monthly integer);
