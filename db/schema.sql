@@ -415,3 +415,13 @@ ALTER TABLE integrations ADD COLUMN IF NOT EXISTS recent_home_consent_at timesta
 CREATE TABLE IF NOT EXISTS admin_quota_readings (id text PRIMARY KEY, used double precision NOT NULL CHECK(used>=0), quota_limit double precision NOT NULL CHECK(quota_limit>0), reset_at timestamptz, observed_at timestamptz NOT NULL DEFAULT now());
 
 CREATE TABLE IF NOT EXISTS admin_quota_history (id text NOT NULL, day date NOT NULL, source text NOT NULL, used double precision NOT NULL CHECK(used>=0), quota_limit double precision, reset_at timestamptz, observed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(id,day,source));
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS banned_at timestamptz;
+ALTER TABLE report_archive ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'outros';
+ALTER TABLE report_archive ADD COLUMN IF NOT EXISTS review_state text NOT NULL DEFAULT 'pending';
+ALTER TABLE report_archive ADD COLUMN IF NOT EXISTS review_reason text;
+ALTER TABLE appeals ADD COLUMN IF NOT EXISTS decision_reason text;
+CREATE TABLE IF NOT EXISTS terms_acceptances (owner bigint REFERENCES users ON DELETE CASCADE, version text NOT NULL, accepted_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner,version));
+CREATE TABLE IF NOT EXISTS governance_schema (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton));
+INSERT INTO governance_schema VALUES(true) ON CONFLICT DO NOTHING;
