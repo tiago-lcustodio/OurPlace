@@ -1022,3 +1022,47 @@ export const receptions=[
 ];
 export function pickGreeting(items,random=Math.random){return items[Math.floor(random()*items.length)]}
 export function personalize(pair,name){return pair.map(t=>t.replaceAll('{nome}',()=>String(name??'')))}
+
+// Optional discovery hints, independent of greeting groups.
+export const homeTips=[
+  "Na página Comunidades, você pode criar um espaço sobre um assunto de que gosta.",
+  "Um recado no perfil de um amigo pode ser apenas um olá.",
+  "Em Meu Perfil, você pode contar um pouco sobre si, do seu jeito.",
+  "Você pode vincular o Last.fm nas Integrações para montar sua própria Vitrola.",
+  "Na página Pessoas, você pode encontrar membros e enviar pedidos de amizade.",
+  "Depoimentos são um jeito de guardar algumas palavras carinhosas no perfil de um amigo.",
+  "Na página Eventos, você pode organizar um encontro entre amigos.",
+  "Uma enquete na comunidade permite descobrir o que os outros pensam sobre um assunto.",
+  "Um tópico no fórum pode começar com uma pergunta, uma história ou uma curiosidade.",
+  "Seu álbum pode guardar fotos de viagens, momentos cotidianos ou coisas de que você gosta.",
+  "Se quiser trazer alguém querido para cá, seus convites estão disponíveis no menu.",
+  "Na Home, você encontra os aniversários dos amigos que estão chegando.",
+  "O Arquivo Histórico guarda os pequenos e grandes acontecimentos da nossa rede.",
+  "O Diário Oficial reúne as novidades e os comunicados do OurPlace.",
+  "Nas configurações, você escolhe o que deseja compartilhar e quais e-mails receber.",
+  "Em Meu Perfil, você pode escolher um tema que combine com seu jeito.",
+  "Uma comunidade pode ser sobre um interesse tão específico quanto gostar de pão de queijo.",
+  "Você pode acompanhar uma conversa no fórum sem precisar escrever nada.",
+  "A Central de Ajuda é um caminho para enviar sugestões ou relatar dificuldades.",
+  "Visitar o perfil de um amigo é uma maneira de descobrir interesses em comum.",
+  "Na edição do perfil, você pode compartilhar seus livros, filmes e músicas favoritos.",
+  "Seu perfil pode ter uma frase que represente seu momento, se você quiser.",
+  "Na Vitrola de um amigo, quando disponível, você pode descobrir músicas que ele anda ouvindo.",
+  "Você pode escolher quem tem acesso à sua Vitrola nas configurações da integração.",
+  "Na página Comunidades, você pode explorar os assuntos que já reúnem outros membros.",
+  "Você pode deixar uma resposta em um tópico que despertou sua curiosidade.",
+  "Os eventos têm um espaço próprio para conversar com os participantes.",
+  "Um recado também pode ser uma lembrança engraçada de outros tempos.",
+  "Você pode aceitar ou recusar pedidos de amizade no seu próprio ritmo.",
+  "Seu álbum não precisa ser uma coleção de grandes acontecimentos.",
+  "Em OurPlace, você encontra as instituições da nossa pequena cidade virtual.",
+  "Na sua trajetória pessoal, você pode revisitar momentos da sua história no OurPlace.",
+  "Nas configurações de privacidade, você pode reservar determinadas informações aos amigos.",
+  "Se preferir, você pode desativar as notificações opcionais por e-mail.",
+  "Você pode conhecer a história de uma comunidade ao visitar sua página, conforme a visibilidade do conteúdo.",
+  "Uma comunidade pode reunir amigos de outros tempos ou pessoas com um interesse em comum.",
+  "Na Pergunta da semana, você pode compartilhar sua opinião quando tiver vontade.",
+  "Você pode mudar as informações do seu perfil sempre que quiser.",
+  "Se uma comunidade exige aprovação, você pode solicitar a entrada ao moderador.",
+  "Você pode explorar a rede, ler algumas conversas e voltar quando quiser."
+];

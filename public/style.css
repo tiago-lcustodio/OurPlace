@@ -68,3 +68,5 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 .quota-used{stroke:#5388bd;stroke-width:2.4}.quota-used-dot{fill:#5388bd}.quota-ceiling{stroke:#b87a45;stroke-width:1.5;stroke-dasharray:5 4}.quota-ceiling-dot{fill:#b87a45}
 
 .frequency-bar-0{fill:#94a3b8}.frequency-bar-1{fill:#5388bd}.overview-legend .frequency-legend-0{background:#94a3b8}.overview-legend .frequency-legend-1{background:#5388bd}
+
+.home-tip{display:flex;align-items:baseline;gap:.45rem;color:inherit;opacity:.82;font-size:.87em;line-height:1.45;margin:.55rem 0 .8rem}.home-tip>span:first-child{flex:none}
