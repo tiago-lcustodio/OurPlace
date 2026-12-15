@@ -74,3 +74,16 @@ header nav{flex:1;justify-content:space-between;min-width:0}.nav-main,.nav-accou
 /* Scoped browser-native PDF reports; no third-party service or external transfer. */
 .overview-report-controls{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.overview-report-controls p{flex-basis:100%;margin:0}.overview-report-controls strong{flex-basis:100%}
 @media print{@page{size:A4;margin:13mm}body.overview-printing{background:white!important;color:#111!important;display:block!important}body.overview-printing>header,body.overview-printing>footer,body.overview-printing>#toast,body.overview-printing>dialog,body.overview-printing .overview-print-exclude,body.overview-printing .overview-report-controls,body.overview-printing button,body.overview-printing form,body.overview-printing summary:has(+form){display:none!important}body.overview-printing #app,body.overview-printing .overview{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}body.overview-printing .overview-panel{box-shadow:none!important;background:white!important;color:#111!important;border:1px solid #ccc!important;margin:0 0 12px!important;padding:10px!important;break-inside:auto}body.overview-printing .overview-panel h3,body.overview-printing .overview-panel h4{break-after:avoid}body.overview-printing .overview-metrics,body.overview-printing .overview-chart,body.overview-printing .overview-goal{break-inside:avoid}body.overview-printing .overview-table{overflow:visible!important;max-height:none!important}body.overview-printing table{width:100%;font-size:9pt;table-layout:auto}body.overview-printing tr{break-inside:avoid}body.overview-printing svg{max-width:100%;height:auto}body.overview-printing .overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}body.overview-printing .overview-chart svg{max-height:140px}body.overview-printing .overview-chart details{break-inside:auto}body.overview-printing a{color:#222!important}body.overview-printing .muted{color:#444!important}body.overview-printing .overview-panel{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Qualitative reactions: compact, without numerical feedback. */
+.qualitative-reactions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;color:inherit}
+.reaction-summary{display:inline-flex;align-items:center;gap:4px;font-size:1rem}
+.reaction-summary span{line-height:1.4}
+.reaction-picker{display:inline-block;max-width:100%}
+.reaction-picker summary{cursor:pointer;font-size:.82rem;color:inherit;padding:3px 7px;border:1px solid #b7cbe1;border-radius:12px;list-style:none;width:fit-content}
+.reaction-picker summary::-webkit-details-marker{display:none}
+.reaction-picker[open]{flex-basis:100%}
+.reaction-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.entry .reaction-options button{margin:0;padding:5px 8px;font-size:.82rem}
+.reaction-options button[aria-pressed=true]{outline:2px solid #5886b5;outline-offset:1px;font-weight:bold}
+.reaction-picker summary:focus-visible,.reaction-options button:focus-visible{outline:2px solid #5886b5;outline-offset:2px}

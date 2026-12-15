@@ -1,6 +1,6 @@
 {
   "name": "ourplace",
-  "version": "0.10.35",
+  "version": "0.10.36",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "db:migrate:090": "node scripts/migrate-090.mjs",
     "db:migrate:0100": "node scripts/migrate-0100.mjs",
     "test": "node --test",
-    "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check public/vitrola.js && node --check public/integration-return.js && node --check public/greetings.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs && node --check lib/lastfm.mjs && node --check lib/lastfm-guard.mjs"
+    "check": "node --check netlify/functions/api.mjs && node --check public/app.js && node --check public/vitrola.js && node --check public/integration-return.js && node --check public/greetings.js && node --check netlify/functions/release-mail.mjs && node --check netlify/functions/maintenance.mjs && node --check lib/release.mjs && node --check lib/lastfm.mjs && node --check lib/lastfm-guard.mjs && node --check lib/reactions.mjs && node --check public/reactions.js"
   },
   "dependencies": {
     "pg": "^8.13.0",

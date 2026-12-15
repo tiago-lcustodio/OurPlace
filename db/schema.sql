@@ -451,3 +451,29 @@ CREATE TABLE IF NOT EXISTS community_ownership_offers(community bigint PRIMARY K
 CREATE TABLE IF NOT EXISTS community_ownership_history(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, community bigint NOT NULL REFERENCES communities ON DELETE CASCADE, kind text NOT NULL CHECK(kind IN ('transfer','abandon','adopt')), previous_owner bigint REFERENCES users ON DELETE SET NULL, next_owner bigint REFERENCES users ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS community_ownership_schema(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton));
 INSERT INTO community_ownership_schema VALUES(true) ON CONFLICT DO NOTHING;
+
+-- Reações qualitativas (v0.10.36)
+ALTER TABLE event_posts ADD COLUMN IF NOT EXISTS edited_at timestamptz;
+ALTER TABLE event_posts ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+ALTER TABLE event_posts ADD COLUMN IF NOT EXISTS deleted_by_moderator boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS scrap_reactions (
+  message bigint NOT NULL REFERENCES scraps(id) ON DELETE CASCADE,
+  reactor bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reaction text NOT NULL CHECK (reaction IN ('agree','like','laugh','think','surprise','moved','celebrate','support')),
+  PRIMARY KEY (message, reactor)
+);
+CREATE INDEX IF NOT EXISTS scrap_reactions_reactor ON scrap_reactions(reactor);
+CREATE TABLE IF NOT EXISTS post_reactions (
+  message bigint NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  reactor bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reaction text NOT NULL CHECK (reaction IN ('agree','like','laugh','think','surprise','moved','celebrate','support')),
+  PRIMARY KEY (message, reactor)
+);
+CREATE INDEX IF NOT EXISTS post_reactions_reactor ON post_reactions(reactor);
+CREATE TABLE IF NOT EXISTS event_post_reactions (
+  message bigint NOT NULL REFERENCES event_posts(id) ON DELETE CASCADE,
+  reactor bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reaction text NOT NULL CHECK (reaction IN ('agree','like','laugh','think','surprise','moved','celebrate','support')),
+  PRIMARY KEY (message, reactor)
+);
+CREATE INDEX IF NOT EXISTS event_post_reactions_reactor ON event_post_reactions(reactor);
